@@ -35,6 +35,7 @@ const assets = new Map([
   ['/cuenta', ['account.html', 'text/html; charset=utf-8']],
   ['/opiniones', ['reviews.html', 'text/html; charset=utf-8']],
   ['/escacsify-logo.png', ['escacsify-logo.png', 'image/png']],
+  ['/chematch-logo.webp', ['chematch-logo.webp', 'image/webp']],
   ['/admin-dashboard.css', ['admin-dashboard.css', 'text/css; charset=utf-8']],
   ['/account.css', ['account.css', 'text/css; charset=utf-8']],
   ['/check.svg', ['check.svg', 'image/svg+xml']],

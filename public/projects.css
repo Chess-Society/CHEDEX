@@ -7,7 +7,7 @@
 .projects-intro h1 { margin:23px 0 14px; font-size:clamp(42px,5.3vw,74px); letter-spacing:-3px; }
 .projects-subtitle { font-size:clamp(21px,2.4vw,30px); color:#c6c8ce; font-weight:500; line-height:1.35; letter-spacing:-.7px; }
 .projects-intro>p:last-child { max-width:760px; margin-top:23px; color:var(--muted); font-size:15px; }
-.projects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.projects-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
 .project-card { min-width:0; overflow:hidden; border-radius:25px; border:2px solid #25282f; background:var(--surface); box-shadow:0 9px 0 #060709,0 21px 32px #0004; display:flex; flex-direction:column; transition:border-color .2s; }
 .project-card:hover,.project-card:focus-within { border-color:#f18b42; }
 .project-art { isolation:isolate; position:relative; height:240px; padding:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at 80% 30%,#f18b4212,transparent 65%),#0c0e11; overflow:hidden; }
@@ -64,3 +64,5 @@ nav a[aria-current="page"] { color:#f18b42; }
 
 .fantasy-art .project-logo-plate { position:relative; height:106px; min-height:106px; overflow:hidden; }
 .fantasy-art .project-logo { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:100%; max-width:300px; }
+.match-art { background:radial-gradient(ellipse at 50% 50%,#f18b4217,transparent 70%),#0c0e11; }
+.match-art .project-logo { max-width:120px; }

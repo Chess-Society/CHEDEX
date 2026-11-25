@@ -81,8 +81,8 @@ test('page links use supported clean URLs and every route has a target', () => {
   const landing = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const projects = readFileSync(new URL('../public/projects.html', import.meta.url), 'utf8');
   assert.match(landing, /href="\/proyectos"/);
-  assert.doesNotMatch(landing, /Rexher Cup|ChessDare|Escacsify/);
-  for (const url of ['https://rexhercup.com/', 'https://chessdare.com/', 'https://escacsify.com/']) assert.ok(projects.includes(url));
+  assert.doesNotMatch(landing, /Rexher Cup|ChessDare|Escacsify|CheMatch/);
+  for (const url of ['https://rexhercup.com/', 'https://chessdare.com/', 'https://escacsify.com/', 'https://chematch.chedex-chesssociety.workers.dev/landing', '/chematch-logo.webp']) assert.ok(projects.includes(url));
 });
 
 test('account shell is private, canonical and cannot be fetched through its asset filename', async () => {
