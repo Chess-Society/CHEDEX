@@ -23,6 +23,9 @@ export async function initializeStore(db) {
     "CREATE UNIQUE INDEX IF NOT EXISTS chedex_v2_appointments_project ON chedex_v2_appointments(project_id) WHERE status='booked'",
     'CREATE INDEX IF NOT EXISTS chedex_v2_appointments_owner ON chedex_v2_appointments(owner_id,created_at)',
     "CREATE TABLE IF NOT EXISTS chedex_v2_reviews (id TEXT PRIMARY KEY, project_id TEXT UNIQUE NOT NULL, owner_id TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), text TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved','hidden')), created_at INTEGER NOT NULL)",
+    'CREATE TABLE IF NOT EXISTS chedex_v2_launcher_access (lichess_id TEXT PRIMARY KEY, username TEXT NOT NULL, added_at INTEGER NOT NULL, added_by TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS chedex_v2_launcher_tokens (token_hash TEXT PRIMARY KEY, lichess_id TEXT NOT NULL, created_at INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS chedex_v2_launcher_tokens_user ON chedex_v2_launcher_tokens(lichess_id,created_at)',
   ]) await db(sql);
   // Extend older installations without rebuilding the table or changing roles.
   if (!(await db('PRAGMA table_info(chedex_v2_team)')).some(column => column.name === 'specialty')) {

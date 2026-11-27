@@ -151,3 +151,23 @@ test('Pulse tiene página propia, beta visible y acceso externo explícito sin r
   }
   assert.equal((await worker.fetch(new Request('https://chedex.app/pulse.css'), { ASSETS: { fetch: () => new Response('css') } })).status, 200);
 });
+
+test('Launcher tiene página propia sin indexar, enlace en la navegación y assets permitidos', async () => {
+  const response = await worker.fetch(new Request('https://chedex.app/launcher'), { ASSETS: { fetch: request => {
+    assert.equal(new URL(request.url).pathname, '/launcher.html');
+    return new Response('Launcher');
+  } } });
+  assert.equal(response.status, 200);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/launcher/'), {})).headers.get('location'), 'https://chedex.app/launcher');
+  assert.equal((await worker.fetch(new Request('https://chedex.app/launcher.html'), {})).status, 404);
+  const html = readFileSync(new URL('../public/launcher.html', import.meta.url), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /href="\/launcher" aria-current="page">Launcher<\/a>/);
+  assert.doesNotMatch(html, /\sstyle=|<script>/);
+  for (const file of ['index.html', 'services.html', 'projects.html', 'pulse.html', 'account.html', 'reviews.html', 'legal-notice.html', 'privacy.html', 'cookies.html', 'terms.html']) {
+    assert.match(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'), /Pulse <span>Beta<\/span><\/a><a href="\/launcher">Launcher<\/a>/, file);
+  }
+  for (const path of ['/launcher.css', '/launcher.js', '/launcher-ui.js']) {
+    assert.equal((await worker.fetch(new Request(`https://chedex.app${path}`), { ASSETS: { fetch: () => new Response('asset') } })).status, 200, path);
+  }
+});

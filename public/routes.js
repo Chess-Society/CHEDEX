@@ -10,6 +10,7 @@ export const documentRoutes = Object.freeze({
   '/servicios': 'services.html',
   '/proyectos': 'projects.html',
   '/pulse': 'pulse.html',
+  '/launcher': 'launcher.html',
   '/opiniones': 'reviews.html',
   '/aviso-legal': 'legal-notice.html',
   '/privacidad': 'privacy.html',

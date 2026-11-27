@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { initAdminWorkspace } from './admin-workspace.js';
 import { serviceProfiles, serviceNeeds, phaseOf } from './services-data.js';
 import { enhanceSelects } from './selects.js';
+import { renderLauncherUsers } from './launcher-ui.js';
 
 const status = document.querySelector('#admin-status');
 const panel = document.querySelector('#admin-panel');
@@ -106,7 +107,7 @@ document.querySelector('#admin-logout').addEventListener('click', async () => {
 window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
 load().catch(error => { login.hidden = false; message(error.message, true); });
 
-const views={team:['Equipo','Cada persona, su trabajo.','Asigna proyectos, prepara los encargos y revisa las entregas del equipo.'],overview:['Hoy','Lo que necesita tu atención.','Respuestas pendientes, llamadas y el estado de tus consultas.'],projects:['Consultas','Cada consulta, su recorrido.','Confirma la recepción y actualiza las fases. El trabajo se atiende por correo.'],calls:['Llamadas','Tus llamadas de 15 minutos.','Próximamente: agenda de horarios y reservas desde aquí.'],clients:['Clientes','Las personas que te escriben.','Cuentas registradas y sus consultas. Registrarse no convierte a nadie en colaborador.'],crew:['Equipo','Quién trabaja contigo.','Roles, accesos y asignación de proyectos.'],people:['Equipo','Quién trabaja contigo.','Distingue las cuentas registradas de las personas que trabajan contigo.'],reviews:['Reseñas','Escuchar también es avanzar.','Revisa las opiniones de experiencias confirmadas antes de publicarlas.'],services:['Servicios','Tú decides qué ofrecer.','Edita el catálogo que aparece en la web. Los cambios se aplican al guardar.']};
+const views={team:['Equipo','Cada persona, su trabajo.','Asigna proyectos, prepara los encargos y revisa las entregas del equipo.'],overview:['Hoy','Lo que necesita tu atención.','Respuestas pendientes, llamadas y el estado de tus consultas.'],projects:['Consultas','Cada consulta, su recorrido.','Confirma la recepción y actualiza las fases. El trabajo se atiende por correo.'],calls:['Llamadas','Tus llamadas de 15 minutos.','Próximamente: agenda de horarios y reservas desde aquí.'],clients:['Clientes','Las personas que te escriben.','Cuentas registradas y sus consultas. Registrarse no convierte a nadie en colaborador.'],crew:['Equipo','Quién trabaja contigo.','Roles, accesos y asignación de proyectos.'],people:['Equipo','Quién trabaja contigo.','Distingue las cuentas registradas de las personas que trabajan contigo.'],reviews:['Reseñas','Escuchar también es avanzar.','Revisa las opiniones de experiencias confirmadas antes de publicarlas.'],services:['Servicios','Tú decides qué ofrecer.','Edita el catálogo que aparece en la web. Los cambios se aplican al guardar.'],launcher:['Launcher','Quién puede descargarlo.','Usuarios de Lichess con acceso a la descarga de Chedex Launcher.']};
 const paneOf=view=>({clients:'people',crew:'people'})[view]||view;
 function showAdminView(view){
  if(view==='people')view='crew';
@@ -114,7 +115,8 @@ function showAdminView(view){
  document.querySelectorAll('[data-admin-pane]').forEach(pane=>{pane.hidden=pane.dataset.adminPane!==paneOf(view);});
  document.querySelectorAll('.dashboard-navigation [data-admin-view]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.adminView===view)));
  document.querySelector('#admin-section-label').textContent=views[view][0];document.querySelector('#panel-title').textContent=views[view][1];document.querySelector('#admin-section-description').textContent=views[view][2];
- document.querySelector('#workspace-status').hidden=view==='services';
+ document.querySelector('#workspace-status').hidden=view==='services'||view==='launcher';
+ if(view==='launcher')loadLauncher();
  if(paneOf(view)==='people')document.dispatchEvent(new CustomEvent('admin:people-mode',{detail:view==='crew'?'crew':'clients'}));
  document.querySelector('.dashboard-main').scrollIntoView({block:'start',behavior:'instant'});
 }
@@ -125,3 +127,27 @@ document.querySelectorAll('[data-icon]').forEach(node=>{node.innerHTML=icon(node
 document.addEventListener('team:open',async event=>{showAdminView('team');try{await team?.openProject(event.detail);}catch(error){message(error.message,true);}});
 
 document.addEventListener('team:assign-person',async event=>{showAdminView('team');try{await team?.assignPerson(event.detail);}catch(error){message(error.message,true);}});
+
+const launcherStatus=document.querySelector('#launcher-status');
+const launcherUsers=document.querySelector('#launcher-users');
+const launcherMessage=(text,error=false)=>{launcherStatus.textContent=text;launcherStatus.classList.toggle('error',error);};
+async function loadLauncher(){
+ try{const data=await request('/api/admin/launcher');launcherUsers.innerHTML=renderLauncherUsers(data.users);}
+ catch(error){launcherMessage(error.message,true);}
+}
+document.querySelector('#launcher-add').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,username=form.username.value.trim();
+ if(!username)return;
+ form.inert=true;launcherMessage('Comprobando el usuario en Lichess…');
+ try{const data=await request('/api/admin/launcher',{method:'POST',body:JSON.stringify({username})});form.reset();launcherMessage(`${data.user?.username||username} ya tiene acceso al Launcher.`);await loadLauncher();}
+ catch(error){launcherMessage(error.message,true);}
+ finally{form.inert=false;}
+});
+launcherUsers.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-launcher-remove]');
+ if(!button||!confirm(`¿Quitar el acceso de ${button.dataset.launcherUsername}? Ya no podrá descargar el Launcher y la app que tenga instalada dejará de funcionar.`))return;
+ button.disabled=true;
+ try{await request(`/api/admin/launcher/${encodeURIComponent(button.dataset.launcherRemove)}`,{method:'DELETE'});launcherMessage(`Acceso quitado a ${button.dataset.launcherUsername}. Su app instalada queda inhabilitada.`);await loadLauncher();}
+ catch(error){launcherMessage(error.message,true);button.disabled=false;}
+});

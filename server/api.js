@@ -4,6 +4,7 @@ import { publicServices, serviceNeeds, serviceProfiles, servicePhases, phaseOf }
 import { initializeStore, cleanupExpired } from './store.js';
 import { reportIncident } from './security.js';
 import { createWorkspaceApi } from './workspace-api.js';
+import { createLauncherApi } from './launcher-api.js';
 
 const ADMIN_ID = 'andresli';
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -100,6 +101,7 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
   };
 
   const workspace = createWorkspaceApi({ authenticate, readBody, writeAllowed, json, clock });
+  const launcher = createLauncherApi({ store, authenticate, admin, readBody, writeAllowed, json, clock, fetcher, hash, random });
   return async request => {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -121,7 +123,7 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
         await db('INSERT INTO chedex_v2_oauth (state,verifier,expires) VALUES (?,?,?)', [hash(state), verifier, now + 600000]);
         const login = new URL('https://lichess.org/oauth');
         login.search = new URLSearchParams({ response_type: 'code', client_id: env.LICHESS_CLIENT_ID || 'chedex.app', redirect_uri: `${origin}/auth/callback`, state, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', scope: '' });
-        return redirect(login.href, [cookie(stateName, state, 600), cookie(destinationName, url.searchParams.get('next') === 'cuenta' ? 'cuenta' : 'admin', 600)]);
+        return redirect(login.href, [cookie(stateName, state, 600), cookie(destinationName, ['cuenta', 'launcher'].includes(url.searchParams.get('next')) ? url.searchParams.get('next') : 'admin', 600)]);
       }
       if (path === '/auth/callback' && request.method === 'GET') {
         const state = url.searchParams.get('state'), browserState = readCookie(request, stateName);
@@ -143,7 +145,7 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
         await db('INSERT INTO chedex_v2_users (lichess_id,username,profile,created_at) VALUES (?,?,?,?) ON CONFLICT(lichess_id) DO UPDATE SET username=excluded.username', [account.id, account.username, '{}', clock()]);
         const sessionToken = random();
         await db('INSERT INTO chedex_v2_sessions (token,lichess_id,username,expires) VALUES (?,?,?,?)', [hash(sessionToken), account.id, account.username, clock() + 28800000]);
-        return redirect(['owner','editor','designer','collaborator'].includes(await teamRole(db,account.id)) && readCookie(request, destinationName) !== 'cuenta' ? '/admin' : '/cuenta', [cookie(sessionName, sessionToken, 28800), cookie(stateName, '', 0), cookie(noticeName, '', 0), cookie(destinationName, '', 0)]);
+        return redirect(readCookie(request, destinationName) === 'launcher' ? '/launcher' : ['owner','editor','designer','collaborator'].includes(await teamRole(db,account.id)) && readCookie(request, destinationName) !== 'cuenta' ? '/admin' : '/cuenta', [cookie(sessionName, sessionToken, 28800), cookie(stateName, '', 0), cookie(noticeName, '', 0), cookie(destinationName, '', 0)]);
       }
       if (path === '/api/admin/session' && request.method === 'GET') {
         try {
@@ -178,11 +180,11 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
         if (!saved) throw new HttpError(409, 'El catálogo ha cambiado en otra ventana. Recárgalo antes de guardar.');
         return json({ revision: saved.revision, services });
       }
-      const result = await workspace(request);
+      const result = await launcher(request) || await workspace(request);
       return result || json({ error: 'Ruta no encontrada.' }, 404);
     } catch (error) {
       const incident = !error.status || error.status >= 500 ? reportIncident(error, 'api') : undefined;
-      if (path === '/auth/callback') return redirect(readCookie(request, destinationName) === 'cuenta' ? '/cuenta' : '/admin', [cookie(stateName, '', 0), cookie(destinationName, '', 0), cookie(noticeName, !error.status || error.status >= 500 ? 'unavailable' : 'denied', 120)]);
+      if (path === '/auth/callback') return redirect(({ cuenta: '/cuenta', launcher: '/launcher' })[readCookie(request, destinationName)] || '/admin', [cookie(stateName, '', 0), cookie(destinationName, '', 0), cookie(noticeName, !error.status || error.status >= 500 ? 'unavailable' : 'denied', 120)]);
       return json({ error: error.status ? error.message : 'No disponible temporalmente. Vuelve a intentarlo.', ...(incident ? { incident } : {}) }, error.status || 503);
     }
   };
