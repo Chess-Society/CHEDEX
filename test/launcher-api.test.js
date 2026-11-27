@@ -57,7 +57,7 @@ test('el alta valida el nombre y la cuenta en Lichess', async t => {
   let r = await call('andresli', '/api/admin/launcher', { username: 'nadie' });
   assert.equal(r.status, 404); assert.equal((await r.json()).error, 'Ese usuario no existe en Lichess.');
   r = await call('andresli', '/api/admin/launcher', { username: 'caido' });
-  assert.equal(r.status, 502); assert.equal((await r.json()).error, 'No se ha podido comprobar el usuario en Lichess.');
+  assert.equal(r.status, 201, 'si Lichess falla, se da el acceso con el nombre escrito'); assert.equal((await r.json()).user.username, 'caido');
   assert.equal((await call('andresli', '/api/admin/launcher', { username: 'cerrado' })).status, 400);
   assert.equal((await call('andresli', '/api/admin/launcher', { username: 'pepe' }, 'POST', { origin: 'https://evil.example' })).status, 403);
 });

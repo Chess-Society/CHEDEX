@@ -21,14 +21,14 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
   };
   const lichessUser = async id => {
     let response;
-    try { response = await fetcher(`https://lichess.org/api/user/${id}`, { headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(15000) }); }
-    catch { fail(502, 'No se ha podido comprobar el usuario en Lichess.'); }
+    try { response = await fetcher(`https://lichess.org/api/user/${id}`, { headers: { Accept: 'application/json', 'User-Agent': 'chedex.app (acceso al Launcher)' }, redirect: 'manual', signal: AbortSignal.timeout(15000) }); }
+    catch { return null; } // Lichess no responde: el admin puede dar el acceso igualmente
     if (response.status === 404) fail(404, 'Ese usuario no existe en Lichess.');
-    if (!response.ok) fail(502, 'No se ha podido comprobar el usuario en Lichess.');
+    if (!response.ok) { console.warn('launcher: Lichess respondió', response.status); return null; }
     let data;
-    try { data = await response.json(); } catch { fail(502, 'No se ha podido comprobar el usuario en Lichess.'); }
+    try { data = await response.json(); } catch { return null; }
     if (data?.closed || data?.disabled) fail(400, 'Esa cuenta de Lichess está cerrada.');
-    if (typeof data?.username !== 'string' || data.username.toLowerCase() !== id) fail(502, 'No se ha podido comprobar el usuario en Lichess.');
+    if (typeof data?.username !== 'string' || data.username.toLowerCase() !== id) return null;
     return data.username;
   };
 
@@ -46,7 +46,7 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
       const id = username.trim().toLowerCase();
       const existing = (await db('SELECT lichess_id,username,added_at FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
       if (existing) return json({ user: person(existing) });
-      const name = await lichessUser(id);
+      const name = (await lichessUser(id)) || username.trim();
       await db('INSERT OR IGNORE INTO chedex_v2_launcher_access (lichess_id,username,added_at,added_by) VALUES (?,?,?,?)', [id, name, clock(), session.lichess_id]);
       const saved = (await db('SELECT lichess_id,username,added_at FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
       return json({ user: person(saved) }, 201);
