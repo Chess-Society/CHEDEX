@@ -100,20 +100,20 @@ test('la descarga exige sesión y acceso y redirige a GitHub', async t => {
   for (const os of ['amiga', '__proto__']) assert.equal((await call('alice', `/api/launcher/download/${os}`)).status, 404);
 });
 
-test('los tokens de la app se verifican, caducan al revocar y se limitan a 5', async t => {
+test('los tokens de la app se verifican, caducan al revocar y se limitan a 3', async t => {
   const { db, call, grant, verify } = await fixture(t);
   assert.equal((await call(null, '/api/launcher/token', {})).status, 401);
   assert.equal((await call('bob', '/api/launcher/token', {})).status, 403);
   await grant('alice');
   assert.equal((await call('alice', '/api/launcher/token', {}, 'POST', { origin: 'https://evil.example' })).status, 403);
   const tokens = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     const r = await call('alice', '/api/launcher/token', {});
     assert.equal(r.status, 201); tokens.push((await r.json()).token);
   }
-  assert.equal((await db('SELECT COUNT(*) AS n FROM chedex_v2_launcher_tokens'))[0].n, 5);
+  assert.equal((await db('SELECT COUNT(*) AS n FROM chedex_v2_launcher_tokens'))[0].n, 3);
   assert.equal((await verify(tokens[0])).status, 401);
-  let r = await verify(tokens[5]);
+  let r = await verify(tokens[3]);
   assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await r.json(), { valid: true, username: 'Alice' });
   r = await verify('x'.repeat(43));
@@ -121,7 +121,7 @@ test('los tokens de la app se verifican, caducan al revocar y se limitan a 5', a
   assert.equal((await verify(null)).status, 401);
   assert.equal((await call('andresli', '/api/admin/launcher/alice', null, 'DELETE')).status, 200);
   assert.equal((await db('SELECT COUNT(*) AS n FROM chedex_v2_launcher_tokens'))[0].n, 0);
-  assert.equal((await verify(tokens[5])).status, 401);
+  assert.equal((await verify(tokens[3])).status, 401);
 });
 
 test('un usuario revocado no valida aunque su token siga guardado', async t => {

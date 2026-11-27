@@ -10,7 +10,7 @@ const builds = {
 };
 const downloads = Object.entries(builds).map(([id, { label, file }]) => ({ id, label, file, url: `/api/launcher/download/${id}` }));
 const person = row => ({ id: row.lichess_id, username: row.username, addedAt: row.added_at });
-const MAX_TOKENS = 5;
+const MAX_TOKENS = 3;
 
 export function createLauncherApi({ store, authenticate, admin, readBody, writeAllowed, json, clock, fetcher, hash, random }) {
   const hasAccess = async (db, id) => (await db('SELECT 1 FROM chedex_v2_launcher_access WHERE lichess_id=?', [id])).length > 0;
