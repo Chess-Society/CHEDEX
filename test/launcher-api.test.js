@@ -29,7 +29,7 @@ async function fixture(t) {
     await db('INSERT INTO chedex_v2_sessions VALUES (?,?,?,?)', [createHash('sha256').update(token).digest('hex'), id, name, now + 100000]);
   }
   const call = (user, path, body, method = body ? 'POST' : 'GET', extra = {}) => api(new Request(origin + path, { method, redirect: 'manual', headers: { cookie: cookies[user] || '', origin, 'Content-Type': 'application/json', 'X-Chedex-Request': '1', ...extra }, ...(body ? { body: JSON.stringify(body) } : {}) }));
-  const grant = id => db('INSERT INTO chedex_v2_launcher_access VALUES (?,?,?,?)', [id, id[0].toUpperCase() + id.slice(1), now, 'andresli']);
+  const grant = id => db('INSERT INTO chedex_v2_launcher_access (lichess_id,username,added_at,added_by) VALUES (?,?,?,?)', [id, id[0].toUpperCase() + id.slice(1), now, 'andresli']);
   const verify = token => api(new Request(origin + '/api/launcher/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }));
   return { db, call, grant, verify, fetched };
 }
@@ -38,12 +38,12 @@ test('el admin da de alta, lista y quita accesos de forma idempotente', async t 
   const { call, fetched } = await fixture(t);
   let r = await call('andresli', '/api/admin/launcher', { username: 'PEPE' });
   assert.equal(r.status, 201);
-  assert.deepEqual((await r.json()).user, { id: 'pepe', username: 'Pepe', addedAt: 1900000000000 });
+  assert.deepEqual((await r.json()).user, { id: 'pepe', username: 'Pepe', addedAt: 1900000000000, role: 'cliente' });
   assert.equal(fetched[0], 'https://lichess.org/api/user/pepe');
   r = await call('andresli', '/api/admin/launcher', { username: 'pepe' });
   assert.equal(r.status, 200);
   assert.equal((await r.json()).user.username, 'Pepe');
-  assert.deepEqual((await (await call('andresli', '/api/admin/launcher')).json()).users, [{ id: 'pepe', username: 'Pepe', addedAt: 1900000000000 }]);
+  assert.deepEqual((await (await call('andresli', '/api/admin/launcher')).json()).users, [{ id: 'pepe', username: 'Pepe', addedAt: 1900000000000, role: 'cliente' }]);
   for (let i = 0; i < 2; i++) {
     r = await call('andresli', '/api/admin/launcher/pepe', null, 'DELETE');
     assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ok: true });
@@ -74,11 +74,11 @@ test('GET /api/launcher sin sesión, sin acceso y con acceso', async t => {
   const { call, grant } = await fixture(t);
   let r = await call(null, '/api/launcher');
   assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await r.json(), { signedIn: false, username: null, access: false, downloads: [] });
-  assert.deepEqual(await (await call('bob', '/api/launcher')).json(), { signedIn: true, username: 'Bob', access: false, downloads: [] });
+  assert.deepEqual(await r.json(), { signedIn: false, username: null, access: false, role: null, downloads: [] });
+  assert.deepEqual(await (await call('bob', '/api/launcher')).json(), { signedIn: true, username: 'Bob', access: false, role: null, downloads: [] });
   await grant('alice');
   const data = await (await call('alice', '/api/launcher')).json();
-  assert.equal(data.access, true);
+  assert.equal(data.access, true); assert.equal(data.role, 'cliente');
   assert.deepEqual(data.downloads.map(d => [d.id, d.file, d.url]), [
     ['windows', '.exe', '/api/launcher/download/windows'], ['mac-arm64', '.dmg', '/api/launcher/download/mac-arm64'],
     ['mac-x64', '.dmg', '/api/launcher/download/mac-x64'], ['linux', '.AppImage', '/api/launcher/download/linux']]);
@@ -115,7 +115,7 @@ test('los tokens de la app se verifican, caducan al revocar y se limitan a 3', a
   assert.equal((await verify(tokens[0])).status, 401);
   let r = await verify(tokens[3]);
   assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(await r.json(), { valid: true, username: 'Alice' });
+  assert.deepEqual(await r.json(), { valid: true, username: 'Alice', role: 'cliente' });
   r = await verify('x'.repeat(43));
   assert.equal(r.status, 401); assert.deepEqual(await r.json(), { valid: false });
   assert.equal((await verify(null)).status, 401);
@@ -131,4 +131,37 @@ test('un usuario revocado no valida aunque su token siga guardado', async t => {
   await db("DELETE FROM chedex_v2_launcher_access WHERE lichess_id='alice'");
   const r = await verify(token);
   assert.equal(r.status, 401); assert.deepEqual(await r.json(), { valid: false });
+});
+
+test('la migración añade el rol a instalaciones antiguas sin perder accesos', async t => {
+  const sqlite = new DatabaseSync(':memory:'); t.after(() => sqlite.close());
+  const db = async (sql, args = []) => sqlite.prepare(sql).all(...args);
+  await db('CREATE TABLE chedex_v2_launcher_access (lichess_id TEXT PRIMARY KEY, username TEXT NOT NULL, added_at INTEGER NOT NULL, added_by TEXT NOT NULL)');
+  await db("INSERT INTO chedex_v2_launcher_access VALUES ('ana','Ana',1,'andresli')");
+  await initializeStore(db);
+  await initializeStore(db);
+  assert.deepEqual((await db('SELECT lichess_id,role FROM chedex_v2_launcher_access')).map(row => ({ ...row })), [{ lichess_id: 'ana', role: 'cliente' }]);
+});
+
+test('el admin da acceso con rol y lo cambia; verify y GET devuelven el rol', async t => {
+  const { call, grant, verify } = await fixture(t);
+  let r = await call('andresli', '/api/admin/launcher', { username: 'pepe', role: 'profesor' });
+  assert.equal(r.status, 201); assert.equal((await r.json()).user.role, 'profesor');
+  r = await call('andresli', '/api/admin/launcher', { username: 'caido', role: 'alumno' });
+  assert.equal(r.status, 400); assert.equal((await r.json()).error, 'Rol no válido.');
+  await grant('alice');
+  const { token } = await (await call('alice', '/api/launcher/token', {})).json();
+  r = await call('andresli', '/api/admin/launcher/alice', { role: 'admin' }, 'PATCH');
+  assert.equal(r.status, 200); assert.deepEqual((await r.json()).user, { id: 'alice', username: 'Alice', addedAt: 1900000000000, role: 'admin' });
+  assert.deepEqual(await (await verify(token)).json(), { valid: true, username: 'Alice', role: 'admin' });
+  assert.equal((await (await call('alice', '/api/launcher')).json()).role, 'admin');
+  assert.deepEqual((await (await call('andresli', '/api/admin/launcher')).json()).users.map(u => [u.id, u.role]), [['alice', 'admin'], ['pepe', 'profesor']]);
+  r = await call('andresli', '/api/admin/launcher/nadie', { role: 'cliente' }, 'PATCH');
+  assert.equal(r.status, 404);
+  for (const role of ['alumno', null, undefined, 'Cliente']) assert.equal((await call('andresli', '/api/admin/launcher/alice', { role }, 'PATCH')).status, 400);
+  assert.equal((await call('andresli', '/api/admin/launcher/x', { role: 'cliente' }, 'PATCH')).status, 400);
+  assert.equal((await call('alice', '/api/admin/launcher/alice', { role: 'cliente' }, 'PATCH')).status, 403);
+  assert.equal((await call(null, '/api/admin/launcher/alice', { role: 'cliente' }, 'PATCH')).status, 401);
+  assert.equal((await call('andresli', '/api/admin/launcher/alice', { role: 'cliente' }, 'PATCH', { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await (await call('alice', '/api/launcher')).json()).role, 'admin', 'las peticiones rechazadas no cambian el rol');
 });

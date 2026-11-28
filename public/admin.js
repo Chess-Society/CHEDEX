@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { initAdminWorkspace } from './admin-workspace.js';
 import { serviceProfiles, serviceNeeds, phaseOf } from './services-data.js';
 import { enhanceSelects } from './selects.js';
-import { renderLauncherUsers } from './launcher-ui.js';
+import { renderLauncherUsers, launcherRoles } from './launcher-ui.js';
 
 const status = document.querySelector('#admin-status');
 const panel = document.querySelector('#admin-panel');
@@ -137,12 +137,20 @@ async function loadLauncher(){
 }
 document.querySelector('#launcher-add').addEventListener('submit',async event=>{
  event.preventDefault();
- const form=event.currentTarget,username=form.username.value.trim();
+ const form=event.currentTarget,username=form.username.value.trim(),role=form.role.value;
  if(!username)return;
  form.inert=true;launcherMessage('Comprobando el usuario en Lichess…');
- try{const data=await request('/api/admin/launcher',{method:'POST',body:JSON.stringify({username})});form.reset();launcherMessage(`${data.user?.username||username} ya tiene acceso al Launcher.`);await loadLauncher();}
+ try{const data=await request('/api/admin/launcher',{method:'POST',body:JSON.stringify({username,role})});form.reset();launcherMessage(`${data.user?.username||username} ya tiene acceso al Launcher.`);await loadLauncher();}
  catch(error){launcherMessage(error.message,true);}
  finally{form.inert=false;}
+});
+launcherUsers.addEventListener('change',async event=>{
+ const select=event.target.closest('[data-launcher-role]');
+ if(!select)return;
+ select.disabled=true;
+ try{const data=await request(`/api/admin/launcher/${encodeURIComponent(select.dataset.launcherRole)}`,{method:'PATCH',body:JSON.stringify({role:select.value})});launcherMessage(`${select.dataset.launcherUsername} ahora tiene el rol ${launcherRoles[data.user?.role]||select.value}.`);}
+ catch(error){launcherMessage(error.message,true);await loadLauncher();}
+ finally{select.disabled=false;}
 });
 launcherUsers.addEventListener('click',async event=>{
  const button=event.target.closest('[data-launcher-remove]');

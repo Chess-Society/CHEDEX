@@ -23,7 +23,7 @@ export async function initializeStore(db) {
     "CREATE UNIQUE INDEX IF NOT EXISTS chedex_v2_appointments_project ON chedex_v2_appointments(project_id) WHERE status='booked'",
     'CREATE INDEX IF NOT EXISTS chedex_v2_appointments_owner ON chedex_v2_appointments(owner_id,created_at)',
     "CREATE TABLE IF NOT EXISTS chedex_v2_reviews (id TEXT PRIMARY KEY, project_id TEXT UNIQUE NOT NULL, owner_id TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), text TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved','hidden')), created_at INTEGER NOT NULL)",
-    'CREATE TABLE IF NOT EXISTS chedex_v2_launcher_access (lichess_id TEXT PRIMARY KEY, username TEXT NOT NULL, added_at INTEGER NOT NULL, added_by TEXT NOT NULL)',
+    "CREATE TABLE IF NOT EXISTS chedex_v2_launcher_access (lichess_id TEXT PRIMARY KEY, username TEXT NOT NULL, added_at INTEGER NOT NULL, added_by TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'cliente')",
     'CREATE TABLE IF NOT EXISTS chedex_v2_launcher_tokens (token_hash TEXT PRIMARY KEY, lichess_id TEXT NOT NULL, created_at INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS chedex_v2_launcher_tokens_user ON chedex_v2_launcher_tokens(lichess_id,created_at)',
   ]) await db(sql);
@@ -31,6 +31,10 @@ export async function initializeStore(db) {
   if (!(await db('PRAGMA table_info(chedex_v2_team)')).some(column => column.name === 'specialty')) {
     try { await db("ALTER TABLE chedex_v2_team ADD COLUMN specialty TEXT NOT NULL DEFAULT '' CHECK(specialty IN ('','designer'))"); }
     catch (error) { if (!(await db('PRAGMA table_info(chedex_v2_team)')).some(column => column.name === 'specialty')) throw error; }
+  }
+  if (!(await db('PRAGMA table_info(chedex_v2_launcher_access)')).some(column => column.name === 'role')) {
+    try { await db("ALTER TABLE chedex_v2_launcher_access ADD COLUMN role TEXT NOT NULL DEFAULT 'cliente'"); }
+    catch (error) { if (!(await db('PRAGMA table_info(chedex_v2_launcher_access)')).some(column => column.name === 'role')) throw error; }
   }
   // A trigger keeps project deletion and related rows in the same SQLite transaction.
   await db('CREATE TRIGGER IF NOT EXISTS chedex_v2_project_cleanup AFTER DELETE ON chedex_v2_projects BEGIN DELETE FROM chedex_v2_reviews WHERE project_id=OLD.id; DELETE FROM chedex_v2_appointments WHERE project_id=OLD.id; END');

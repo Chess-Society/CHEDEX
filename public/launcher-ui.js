@@ -39,7 +39,11 @@ export function formatAddedAt(value) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+export const launcherRoles = Object.freeze({ cliente: 'Cliente', profesor: 'Profesor', admin: 'Admin' });
+
+const roleSelect = user => `<label>Rol<select data-launcher-role="${escapeHtml(user.id)}" data-launcher-username="${escapeHtml(user.username)}">${Object.entries(launcherRoles).map(([value, label]) => `<option value="${value}"${(user.role || 'cliente') === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
+
 export function renderLauncherUsers(users) {
   if (!Array.isArray(users) || !users.length) return '<p class="work-help">Todavía nadie tiene acceso al Launcher.</p>';
-  return users.map(user => `<article class="work-person"><h3>${escapeHtml(user.username)}</h3><p>Acceso desde el ${escapeHtml(formatAddedAt(user.addedAt))}</p><button type="button" class="button secondary" data-launcher-remove="${escapeHtml(user.id)}" data-launcher-username="${escapeHtml(user.username)}">Quitar acceso</button></article>`).join('');
+  return users.map(user => `<article class="work-person"><h3>${escapeHtml(user.username)}</h3><p>Acceso desde el ${escapeHtml(formatAddedAt(user.addedAt))}</p>${roleSelect(user)}<button type="button" class="button secondary" data-launcher-remove="${escapeHtml(user.id)}" data-launcher-username="${escapeHtml(user.username)}">Quitar acceso</button></article>`).join('');
 }

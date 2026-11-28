@@ -9,7 +9,8 @@ const builds = {
   linux: { label: 'Linux', file: '.AppImage', asset: 'Chedex-Launcher-Linux.AppImage' },
 };
 const downloads = Object.entries(builds).map(([id, { label, file }]) => ({ id, label, file, url: `/api/launcher/download/${id}` }));
-const person = row => ({ id: row.lichess_id, username: row.username, addedAt: row.added_at });
+export const ROLES = ['cliente', 'profesor', 'admin'];
+const person = row => ({ id: row.lichess_id, username: row.username, addedAt: row.added_at, role: row.role || 'cliente' });
 const MAX_TOKENS = 3;
 
 export function createLauncherApi({ store, authenticate, admin, readBody, writeAllowed, json, clock, fetcher, hash, random }) {
@@ -36,19 +37,20 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
     const path = new URL(request.url).pathname;
     if (path === '/api/admin/launcher' && request.method === 'GET') {
       const { db } = await admin(request);
-      return json({ users: (await db('SELECT lichess_id,username,added_at FROM chedex_v2_launcher_access ORDER BY added_at DESC, rowid DESC')).map(person) });
+      return json({ users: (await db('SELECT lichess_id,username,added_at,role FROM chedex_v2_launcher_access ORDER BY added_at DESC, rowid DESC')).map(person) });
     }
     if (path === '/api/admin/launcher' && request.method === 'POST') {
       writeAllowed(request);
       const { db, session } = await admin(request);
-      const { username } = await readBody(request);
+      const { username, role = 'cliente' } = await readBody(request);
+      if (!ROLES.includes(role)) fail(400, 'Rol no válido.');
       if (typeof username !== 'string' || !/^[A-Za-z0-9_-]{2,30}$/.test(username.trim())) fail(400, 'Escribe un nombre de usuario de Lichess válido.');
       const id = username.trim().toLowerCase();
-      const existing = (await db('SELECT lichess_id,username,added_at FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
+      const existing = (await db('SELECT lichess_id,username,added_at,role FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
       if (existing) return json({ user: person(existing) });
       const name = (await lichessUser(id)) || username.trim();
-      await db('INSERT OR IGNORE INTO chedex_v2_launcher_access (lichess_id,username,added_at,added_by) VALUES (?,?,?,?)', [id, name, clock(), session.lichess_id]);
-      const saved = (await db('SELECT lichess_id,username,added_at FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
+      await db('INSERT OR IGNORE INTO chedex_v2_launcher_access (lichess_id,username,added_at,added_by,role) VALUES (?,?,?,?,?)', [id, name, clock(), session.lichess_id, role]);
+      const saved = (await db('SELECT lichess_id,username,added_at,role FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0];
       return json({ user: person(saved) }, 201);
     }
     const removal = path.match(/^\/api\/admin\/launcher\/([^/]+)$/);
@@ -61,11 +63,21 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
       await db('DELETE FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]);
       return json({ ok: true });
     }
+    if (removal && request.method === 'PATCH') {
+      writeAllowed(request);
+      const { db } = await admin(request);
+      const id = decodeURIComponent(removal[1]).toLowerCase();
+      if (!/^[a-z0-9_-]{2,30}$/.test(id)) fail(400, 'Identificador no válido.');
+      const { role } = await readBody(request);
+      if (!ROLES.includes(role)) fail(400, 'Rol no válido.');
+      const saved = (await db('UPDATE chedex_v2_launcher_access SET role=? WHERE lichess_id=? RETURNING lichess_id,username,added_at,role', [role, id]))[0];
+      return saved ? json({ user: person(saved) }) : fail(404, 'Ese usuario no tiene acceso al Launcher.');
+    }
     if (path === '/api/launcher' && request.method === 'GET') {
       let result;
       try { result = await authenticate(request); } catch (error) { if (error.status !== 401) throw error; }
-      const access = result ? await hasAccess(result.db, result.session.lichess_id) : false;
-      return json({ signedIn: Boolean(result), username: result?.session.username ?? null, access, downloads: access ? downloads : [] });
+      const row = result ? (await result.db('SELECT role FROM chedex_v2_launcher_access WHERE lichess_id=?', [result.session.lichess_id]))[0] : undefined;
+      return json({ signedIn: Boolean(result), username: result?.session.username ?? null, access: Boolean(row), role: row ? row.role || 'cliente' : null, downloads: row ? downloads : [] });
     }
     const download = path.match(/^\/api\/launcher\/download\/([^/]+)$/);
     if (download && request.method === 'GET') {
@@ -91,9 +103,9 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
       if (count > 60) fail(429, 'Demasiados intentos. Espera unos minutos.');
       const { token } = await readBody(request);
       const row = typeof token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(token)
-        ? (await db('SELECT a.username FROM chedex_v2_launcher_tokens t JOIN chedex_v2_launcher_access a ON a.lichess_id=t.lichess_id WHERE t.token_hash=?', [hash(token)]))[0]
+        ? (await db('SELECT a.username,a.role FROM chedex_v2_launcher_tokens t JOIN chedex_v2_launcher_access a ON a.lichess_id=t.lichess_id WHERE t.token_hash=?', [hash(token)]))[0]
         : undefined;
-      return row ? json({ valid: true, username: row.username }) : json({ valid: false }, 401);
+      return row ? json({ valid: true, username: row.username, role: row.role || 'cliente' }) : json({ valid: false }, 401);
     }
     return null;
   };

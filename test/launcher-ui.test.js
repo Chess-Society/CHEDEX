@@ -36,6 +36,8 @@ test('la lista de acceso del admin escapa los datos y tolera fechas inválidas',
   assert.match(out, /&lt;b&gt;ana&lt;\/b&gt;/);
   assert.match(out, /data-launcher-remove="a&quot;b"/);
   assert.match(out, /Quitar acceso/);
+  assert.match(out, /<label>Rol<select data-launcher-role="a&quot;b"[^>]*><option value="cliente" selected>Cliente<\/option>/);
+  assert.match(renderLauncherUsers([{ id: 'p', username: 'P', role: 'profesor' }]), /<option value="profesor" selected>Profesor<\/option>/);
   assert.equal(formatAddedAt('nope'), '—');
   assert.notEqual(formatAddedAt(Date.UTC(2026, 10, 27)), '—');
 });
