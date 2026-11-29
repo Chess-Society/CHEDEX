@@ -29,6 +29,9 @@
 .pulse-beta-notice strong { color:#f1eee8; font-weight:550; }
 .pulse-discover { padding-top:75px; }
 .pulse-section-heading h2 { font-size:36px; line-height:1.2; letter-spacing:-1.1px; margin-top:17px; }
+.pulse-audience { margin-top:44px; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; }
+.pulse-audience .eyebrow { color:#f4ae7c; font-size:12px; font-weight:700; }
+.pulse-audience p { color:var(--muted); font-size:13px; margin:0; }
 .pulse-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px; margin-top:34px; }
 .pulse-features article { border-top:1px solid #414650; padding:23px 0 0; }
 .pulse-index { color:#f4ae7c; font:10px ui-monospace,monospace; letter-spacing:1px; }
