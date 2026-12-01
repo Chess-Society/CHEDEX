@@ -100,6 +100,33 @@ test('la descarga exige sesión y acceso y redirige a GitHub', async t => {
   for (const os of ['amiga', '__proto__']) assert.equal((await call('alice', `/api/launcher/download/${os}`)).status, 404);
 });
 
+test('Android (Chedex Profesores) solo para profesor y admin; los cuatro destinos siguen igual', async t => {
+  const { db, call, grant } = await fixture(t);
+  const desktop = [
+    ['windows', 'Windows', '.exe', '/api/launcher/download/windows'], ['mac-arm64', 'Mac (chip Apple)', '.dmg', '/api/launcher/download/mac-arm64'],
+    ['mac-x64', 'Mac (Intel)', '.dmg', '/api/launcher/download/mac-x64'], ['linux', 'Linux', '.AppImage', '/api/launcher/download/linux']];
+  const android = ['android', 'Android', '.apk', '/api/launcher/download/android'];
+  for (const id of ['andresli', 'alice', 'bob']) await grant(id);
+  await db("UPDATE chedex_v2_launcher_access SET role='admin' WHERE lichess_id='andresli'");
+  await db("UPDATE chedex_v2_launcher_access SET role='profesor' WHERE lichess_id='bob'");
+  for (const [user, expected] of [['alice', desktop], ['bob', [...desktop, android]], ['andresli', [...desktop, android]]]) {
+    const data = await (await call(user, '/api/launcher')).json();
+    assert.deepEqual(data.downloads.map(d => [d.id, d.label, d.file, d.url]), expected, user);
+    for (const [os, file] of [['windows', 'Chedex-Launcher-Windows.exe'], ['mac-arm64', 'Chedex-Launcher-Mac-arm64.dmg'], ['mac-x64', 'Chedex-Launcher-Mac-x64.dmg'], ['linux', 'Chedex-Launcher-Linux.AppImage']]) {
+      assert.equal((await call(user, `/api/launcher/download/${os}`)).headers.get('location'), `https://github.com/Andres-L1/Cue/releases/latest/download/${file}`);
+    }
+  }
+  for (const user of ['bob', 'andresli']) {
+    const r = await call(user, '/api/launcher/download/android');
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), 'https://github.com/Andres-L1/chedex-profesores/releases/latest/download/Chedex-Profesores-Android.apk');
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+  }
+  const r = await call('alice', '/api/launcher/download/android');
+  assert.equal(r.status, 403); assert.equal((await r.json()).error, 'Android solo está disponible para profesores.');
+  assert.equal((await call(null, '/api/launcher/download/android')).status, 401);
+});
+
 test('los tokens de la app se verifican, caducan al revocar y se limitan a 3', async t => {
   const { db, call, grant, verify } = await fixture(t);
   assert.equal((await call(null, '/api/launcher/token', {})).status, 401);

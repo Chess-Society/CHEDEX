@@ -30,6 +30,14 @@ test('sin acceso no hay enlaces de descarga; con acceso sí, y el texto se escap
   assert.match(hostile, /&quot;x/);
 });
 
+test('la lista bloqueada no muestra Android; con acceso de profesor sí aparece el enlace', () => {
+  for (const data of [null, { signedIn: false }, { signedIn: true, username: 'ana', access: false, downloads: [] }]) {
+    assert.doesNotMatch(renderDownloads(data), /Android|\.apk/);
+  }
+  const open = renderDownloads({ signedIn: true, access: true, downloads: [...downloads, { id: 'android', label: 'Android', file: '.apk', url: '/api/launcher/download/android' }] });
+  assert.match(open, /<a class="launcher-download" href="\/api\/launcher\/download\/android"><span><strong>Android<\/strong><small>\.apk<\/small>/);
+});
+
 test('la lista de acceso del admin escapa los datos y tolera fechas inválidas', () => {
   assert.match(renderLauncherUsers([]), /Todavía nadie/);
   const out = renderLauncherUsers([{ id: 'a"b', username: '<b>ana</b>', addedAt: 'nope' }]);

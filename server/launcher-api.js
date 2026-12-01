@@ -7,8 +7,11 @@ const builds = {
   'mac-arm64': { label: 'Mac (chip Apple)', file: '.dmg', asset: 'Chedex-Launcher-Mac-arm64.dmg' },
   'mac-x64': { label: 'Mac (Intel)', file: '.dmg', asset: 'Chedex-Launcher-Mac-x64.dmg' },
   linux: { label: 'Linux', file: '.AppImage', asset: 'Chedex-Launcher-Linux.AppImage' },
+  android: { label: 'Android', file: '.apk', asset: 'Chedex-Profesores-Android.apk', roles: ['profesor', 'admin'], base: 'https://github.com/Andres-L1/chedex-profesores/releases/latest/download/' },
 };
-const downloads = Object.entries(builds).map(([id, { label, file }]) => ({ id, label, file, url: `/api/launcher/download/${id}` }));
+const allowed = (build, role) => !build.roles || build.roles.includes(role);
+const downloadsFor = role => Object.entries(builds).filter(([, build]) => allowed(build, role)).map(([id, { label, file }]) => ({ id, label, file, url: `/api/launcher/download/${id}` }));
+const roleOf = async (db, id) => (await db('SELECT role FROM chedex_v2_launcher_access WHERE lichess_id=?', [id]))[0]?.role || 'cliente';
 export const ROLES = ['cliente', 'profesor', 'admin'];
 const person = row => ({ id: row.lichess_id, username: row.username, addedAt: row.added_at, role: row.role || 'cliente' });
 const MAX_TOKENS = 3;
@@ -77,14 +80,15 @@ export function createLauncherApi({ store, authenticate, admin, readBody, writeA
       let result;
       try { result = await authenticate(request); } catch (error) { if (error.status !== 401) throw error; }
       const row = result ? (await result.db('SELECT role FROM chedex_v2_launcher_access WHERE lichess_id=?', [result.session.lichess_id]))[0] : undefined;
-      return json({ signedIn: Boolean(result), username: result?.session.username ?? null, access: Boolean(row), role: row ? row.role || 'cliente' : null, downloads: row ? downloads : [] });
+      return json({ signedIn: Boolean(result), username: result?.session.username ?? null, access: Boolean(row), role: row ? row.role || 'cliente' : null, downloads: row ? downloadsFor(row.role || 'cliente') : [] });
     }
     const download = path.match(/^\/api\/launcher\/download\/([^/]+)$/);
     if (download && request.method === 'GET') {
       const build = Object.hasOwn(builds, download[1]) ? builds[download[1]] : fail(404, 'Sistema no disponible.');
-      await member(request);
+      const { db, session } = await member(request);
+      if (build.roles && !allowed(build, await roleOf(db, session.lichess_id))) fail(403, 'Android solo está disponible para profesores.');
       // Los instaladores pesan ~100 MB: se redirige a GitHub en lugar de servirlos desde el Worker.
-      return new Response(null, { status: 302, headers: { Location: releases + build.asset, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+      return new Response(null, { status: 302, headers: { Location: (build.base || releases) + build.asset, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }
     if (path === '/api/launcher/token' && request.method === 'POST') {
       writeAllowed(request);
