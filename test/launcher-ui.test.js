@@ -36,6 +36,8 @@ test('la lista bloqueada no muestra Android; con acceso de profesor sí aparece 
   }
   const open = renderDownloads({ signedIn: true, access: true, downloads: [...downloads, { id: 'android', label: 'Android', file: '.apk', url: '/api/launcher/download/android' }] });
   assert.match(open, /<a class="launcher-download" href="\/api\/launcher\/download\/android"><span><strong>Android<\/strong><small>\.apk<\/small>/);
+  assert.match(open, /Instalar de todos modos/);
+  assert.doesNotMatch(renderDownloads({ signedIn: true, access: true, downloads }), /Instalar de todos modos/);
 });
 
 test('la lista de acceso del admin escapa los datos y tolera fechas inválidas', () => {

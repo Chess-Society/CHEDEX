@@ -24,6 +24,7 @@ export function renderDownloads(data) {
   const state = launcherState(data);
   if (state === 'access') {
     return `<p class="launcher-access-note is-open">Acceso activo${data.username ? ` · ${escapeHtml(data.username)}` : ''}</p><div class="launcher-downloads">${data.downloads.map(item => `<a class="launcher-download" href="${escapeHtml(safeUrl(item.url))}"><span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.file)}</small></span>${icon}</a>`).join('')}</div>`
+      + (data.downloads.some(item => item.id === 'android') ? '<p class="launcher-small"><strong>Android:</strong> si Google avisa de que la app «no es segura», es el aviso habitual de las apps que no vienen de Play Store. Pulsa «Más detalles» y «Instalar de todos modos». Instálala sobre la versión anterior, sin desinstalar, para conservar tus datos.</p>' : '')
       + `<div class="launcher-link-app"><h3>Vincular la app</h3><p>Pégalo en el Launcher la primera vez. Si dejas de ser cliente, el Launcher dejará de funcionar.</p><button type="button" class="button secondary" data-launcher-token>Generar código</button><div class="launcher-token" data-launcher-token-box hidden><label>Tu código<input type="text" readonly data-launcher-token-value></label><button type="button" class="button secondary" data-launcher-copy>Copiar</button></div><p class="launcher-small">Se muestra una sola vez; si lo pierdes, genera otro.</p><p class="launcher-small" role="status" aria-live="polite" data-launcher-token-status></p></div>`;
   }
   const notes = {
