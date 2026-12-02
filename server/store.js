@@ -4,6 +4,11 @@ export async function cleanupExpired(db, now = Date.now()) {
   for (const table of ['oauth', 'sessions', 'limits']) {
     await db(`DELETE FROM chedex_v2_${table} WHERE expires<=?`, [now]);
   }
+  // Copias en la nube: se borran con sus códigos si la más reciente tiene más de 365 días.
+  const stale = 'SELECT lichess_id FROM chedex_v2_cloud_backups GROUP BY lichess_id HAVING MAX(created_at)<?';
+  const cutoff = now - 365 * 86400000;
+  await db(`DELETE FROM chedex_v2_backup_tokens WHERE lichess_id IN (${stale})`, [cutoff]);
+  await db(`DELETE FROM chedex_v2_cloud_backups WHERE lichess_id IN (${stale})`, [cutoff]);
 }
 
 export async function initializeStore(db) {
@@ -26,6 +31,9 @@ export async function initializeStore(db) {
     "CREATE TABLE IF NOT EXISTS chedex_v2_launcher_access (lichess_id TEXT PRIMARY KEY, username TEXT NOT NULL, added_at INTEGER NOT NULL, added_by TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'cliente')",
     'CREATE TABLE IF NOT EXISTS chedex_v2_launcher_tokens (token_hash TEXT PRIMARY KEY, lichess_id TEXT NOT NULL, created_at INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS chedex_v2_launcher_tokens_user ON chedex_v2_launcher_tokens(lichess_id,created_at)',
+    'CREATE TABLE IF NOT EXISTS chedex_v2_backup_tokens (token_hash TEXT PRIMARY KEY, lichess_id TEXT NOT NULL, username TEXT NOT NULL, created_at INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS chedex_v2_backup_tokens_user ON chedex_v2_backup_tokens(lichess_id,created_at)',
+    'CREATE TABLE IF NOT EXISTS chedex_v2_cloud_backups (lichess_id TEXT NOT NULL, slot INTEGER NOT NULL CHECK (slot IN (0,1)), envelope TEXT NOT NULL, size INTEGER NOT NULL, device TEXT NOT NULL, app TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (lichess_id, slot))',
   ]) await db(sql);
   // Extend older installations without rebuilding the table or changing roles.
   if (!(await db('PRAGMA table_info(chedex_v2_team)')).some(column => column.name === 'specialty')) {

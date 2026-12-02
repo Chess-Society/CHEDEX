@@ -50,11 +50,10 @@ test('AUD-07: la tarea programada limpia caducados mediante el adaptador remoto 
   });
   await worker.scheduled({}, { TURSO_DATABASE_URL: 'libsql://example.invalid', TURSO_AUTH_TOKEN: 'not-a-real-token' });
   const cleanup = statements.filter(stmt => stmt.sql.startsWith('DELETE FROM'));
-  assert.equal(cleanup.length, 3);
-  for (const stmt of cleanup) {
-    assert.match(stmt.sql, /^DELETE FROM chedex_v2_(oauth|sessions|limits) WHERE expires<=\?$/);
-    assert.equal(stmt.args[0].type, 'integer');
-  }
+  assert.equal(cleanup.length, 5);
+  for (const stmt of cleanup.slice(0, 3)) assert.match(stmt.sql, /^DELETE FROM chedex_v2_(oauth|sessions|limits) WHERE expires<=\?$/);
+  for (const stmt of cleanup.slice(3)) assert.match(stmt.sql, /^DELETE FROM chedex_v2_(backup_tokens|cloud_backups) WHERE lichess_id IN \(SELECT lichess_id FROM chedex_v2_cloud_backups GROUP BY lichess_id HAVING MAX\(created_at\)<\?\)$/);
+  for (const stmt of cleanup) assert.equal(stmt.args[0].type, 'integer');
 });
 
 test('AUD-04: el cliente recorre páginas y deduplica registros; rechaza cursores que no avanzan', async t => {

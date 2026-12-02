@@ -5,6 +5,7 @@ import { initializeStore, cleanupExpired } from './store.js';
 import { reportIncident } from './security.js';
 import { createWorkspaceApi } from './workspace-api.js';
 import { createLauncherApi } from './launcher-api.js';
+import { createBackupApi, backupCors } from './backup-api.js';
 
 const ADMIN_ID = 'andresli';
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -102,7 +103,8 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
 
   const workspace = createWorkspaceApi({ authenticate, readBody, writeAllowed, json, clock });
   const launcher = createLauncherApi({ store, authenticate, admin, readBody, writeAllowed, json, clock, fetcher, hash, random });
-  return async request => {
+  const backup = createBackupApi({ store, authenticate, writeAllowed, json, clock, hash, random });
+  const handle = async request => {
     const url = new URL(request.url);
     const path = url.pathname;
     if (!path.startsWith('/api/') && !path.startsWith('/auth/')) return null;
@@ -180,12 +182,16 @@ export function createApi({ env, getDatabase, fetcher = fetch, clock = Date.now 
         if (!saved) throw new HttpError(409, 'El catálogo ha cambiado en otra ventana. Recárgalo antes de guardar.');
         return json({ revision: saved.revision, services });
       }
-      const result = await launcher(request) || await workspace(request);
+      const result = await launcher(request) || await backup(request) || await workspace(request);
       return result || json({ error: 'Ruta no encontrada.' }, 404);
     } catch (error) {
       const incident = !error.status || error.status >= 500 ? reportIncident(error, 'api') : undefined;
       if (path === '/auth/callback') return redirect(({ cuenta: '/cuenta', launcher: '/launcher' })[readCookie(request, destinationName)] || '/admin', [cookie(stateName, '', 0), cookie(destinationName, '', 0), cookie(noticeName, !error.status || error.status >= 500 ? 'unavailable' : 'denied', 120)]);
       return json({ error: error.status ? error.message : 'No disponible temporalmente. Vuelve a intentarlo.', ...(incident ? { incident } : {}) }, error.status || 503);
     }
+  };
+  return async request => {
+    const response = await handle(request);
+    return response && backupCors(request, response);
   };
 }
