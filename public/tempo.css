@@ -6,6 +6,7 @@
 .tempo-hero-inner { display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:72px; min-height:calc(100svh - 90px); padding-block:72px 96px; }
 .tempo-copy .eyebrow { display:flex; align-items:center; gap:10px; }
 .tempo-copy .eyebrow>span { width:6px; height:6px; border-radius:50%; background:#f18b42; box-shadow:0 0 12px #f18b42; }
+.tempo-accent { color:#f18b42; }
 .tempo-copy h1 { font-size:clamp(56px,9vw,132px); line-height:.94; letter-spacing:-.055em; margin:28px 0 30px; }
 .tempo-lead { color:#dedfdc; font-size:clamp(18px,1.7vw,22px); line-height:1.5; max-width:30ch; margin:0 0 44px; }
 .tempo-actions { display:flex; flex-wrap:wrap; align-items:center; gap:18px 26px; }
