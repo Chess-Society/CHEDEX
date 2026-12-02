@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import worker from '../worker/index.js';
 import { sectionRoutes, documentRoutes } from '../public/routes.js';
 
@@ -190,4 +190,7 @@ test('Tempo tiene página propia, enlace en la navegación y botón que abre la 
     assert.match(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'), /Launcher<\/a><a href="\/tempo">Tempo<\/a>/, file);
   }
   assert.equal((await worker.fetch(new Request('https://chedex.app/tempo.css'), { ASSETS: { fetch: () => new Response('css') } })).status, 200);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/tempo-pieces/bN.svg'), { ASSETS: { fetch: () => new Response('svg') } })).status, 200);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/tempo-pieces/xN.svg'), { ASSETS: { fetch: () => new Response('svg') } })).status, 404);
+  for (const piece of html.match(/\/tempo-pieces\/\w+\.svg/g)) assert.ok(existsSync(new URL('../public' + piece, import.meta.url)), piece);
 });

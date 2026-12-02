@@ -43,6 +43,7 @@ const assets = new Map([
   ['/admin-dashboard.css', ['admin-dashboard.css', 'text/css; charset=utf-8']],
   ['/account.css', ['account.css', 'text/css; charset=utf-8']],
   ['/check.svg', ['check.svg', 'image/svg+xml']],
+  ...[...'KQRBNP'].flatMap(piece => ['w', 'b'].map(color => [`/tempo-pieces/${color}${piece}.svg`, [`tempo-pieces/${color}${piece}.svg`, 'image/svg+xml']])),
   ['/icons.js', ['icons.js', 'text/javascript; charset=utf-8']],
   ['/workspace.css', ['workspace.css', 'text/css; charset=utf-8']],
   ['/workspace-ui.js', ['workspace-ui.js', 'text/javascript; charset=utf-8']],
