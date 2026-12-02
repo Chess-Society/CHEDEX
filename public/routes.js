@@ -17,6 +17,7 @@ export const documentRoutes = Object.freeze({
   '/privacidad': 'privacy.html',
   '/cookies': 'cookies.html',
   '/terminos': 'terms.html',
+  '/privacidad-app': 'privacy-app.html',
 });
 
 export function canonicalPagePath(pathname) {

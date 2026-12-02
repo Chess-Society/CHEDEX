@@ -55,7 +55,7 @@ Las pruebas usan cuentas ficticias únicamente en SQLite local/en memoria. No se
 
 ## Información legal y cookies
 
-Las rutas `/aviso-legal`, `/privacidad`, `/cookies` y `/terminos` comparten el diseño de Chedex y se generan con `npm run legal:build` desde `server/legal-content.js` y `server/legal-config.js`. La identificación del titular se mantiene en `server/legal-config.js`; revisar sus datos y la autorización correspondiente antes de cambiarla o publicar.
+Las rutas `/aviso-legal`, `/privacidad`, `/cookies`, `/terminos` y `/privacidad-app` (política de la app Android «Chedex Profesores», exigida por Google Play) comparten el diseño de Chedex y se generan con `npm run legal:build` desde `server/legal-content.js` y `server/legal-config.js`. La identificación del titular se mantiene en `server/legal-config.js`; revisar sus datos y la autorización correspondiente antes de cambiarla o publicar.
 
 La web utiliza cookies técnicas de acceso, sin analítica ni publicidad. El aviso informativo y el panel se pueden abrir desde cualquier pie de página. Al pulsar Entendido se recuerda únicamente esa preferencia local durante 180 días; no es consentimiento a publicidad ni medición. Las categorías opcionales no se instalan ni se simula su existencia. Las fuentes DM Sans y su licencia OFL se sirven desde `/fonts/`. Las páginas privadas mantienen CSP limitada al mismo origen.
 

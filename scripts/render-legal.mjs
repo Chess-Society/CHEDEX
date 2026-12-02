@@ -4,12 +4,13 @@ import { legalIdentity } from '../server/legal-config.js';
 
 const base = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const revisionLabel = new Intl.DateTimeFormat('es-ES', { dateStyle:'long', timeZone:'UTC' }).format(new Date(`${legalRevision}T00:00:00Z`));
+const revisionLabel = revision => new Intl.DateTimeFormat('es-ES', { dateStyle:'long', timeZone:'UTC' }).format(new Date(`${revision}T00:00:00Z`));
 let header = base.slice(base.indexOf('<header class="site-header">'), base.indexOf('<main id="contenido"'));
 header = header.replace(/<button class="header-contact"[\s\S]*?<\/button>/, '<a class="header-contact" href="/cuenta">Cuéntanos tu idea</a>').replace(/<button class="nav-mobile-contact"[\s\S]*?<\/button>/, '<a class="nav-mobile-contact" href="/cuenta">Cuéntanos tu idea</a>');
 const footer = `<footer><div class="container"><div class="footer-main"><a class="logo" href="/" aria-label="Chedex, inicio"><span class="logo-badge" aria-hidden="true"><span class="brand-mark"></span></span><span class="wordmark">che<span class="wordmark-accent">dex</span></span></a><p>Cercanía para escucharte.<br>Claridad para avanzar.</p><span class="powered">Impulsado por <strong>TopChess</strong></span></div></div><div class="container legal-footer"><div><p class="eyebrow">Legal</p><p class="legal-footer-note">Las cosas claras, también aquí.</p></div><nav class="legal-links" aria-label="Información legal">${legalDocuments.map(doc=>`<a href="${doc.path}">${doc.title}</a>`).join('')}<button data-cookie-settings>Configurar cookies</button></nav></div></footer>`;
 
 for (const doc of legalDocuments) {
+  const revision = doc.revision || legalRevision;
   const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -27,7 +28,7 @@ ${header}
   <header class="legal-intro">
     <p class="eyebrow">Chedex / Información legal</p>
     <h1>${esc(doc.title)}</h1><p>${esc(doc.intro)}</p>
-    <div class="legal-update"><span>Última revisión: <time datetime="${legalRevision}">${revisionLabel}</time></span><button data-print-legal>Imprimir documento</button></div>
+    <div class="legal-update"><span>Última revisión: <time datetime="${revision}">${revisionLabel(revision)}</time></span><button data-print-legal>Imprimir documento</button></div>
   </header>
   <nav class="legal-doc-tabs" aria-label="Documentos legales">${legalDocuments.map(other=>`<a href="${other.path}"${other.path===doc.path?' aria-current="page"':''}>${other.title}</a>`).join('')}</nav>
   <section class="legal-summary" aria-label="Aspectos principales"><p class="eyebrow">Aspectos principales</p><ul>${doc.summary.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></section>
@@ -46,4 +47,4 @@ ${footer}
 </body></html>`;
   await writeFile(new URL(`../public/${doc.file}`, import.meta.url), html, 'utf8');
 }
-console.log('Cuatro páginas legales preparadas.');
+console.log(`${legalDocuments.length} páginas legales preparadas.`);
