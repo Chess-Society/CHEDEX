@@ -63,7 +63,7 @@ export async function maintainData({ database, action, user, output, confirm, ba
       db.prepare('DELETE FROM chedex_v2_reviews WHERE owner_id=? OR project_id IN (SELECT id FROM chedex_v2_projects WHERE owner_id=?)').run(user, user);
       db.prepare('DELETE FROM chedex_v2_projects WHERE owner_id=?').run(user);
       db.prepare('DELETE FROM chedex_v2_sessions WHERE lichess_id=?').run(user);
-      for (const table of ['chedex_v2_cloud_backups', 'chedex_v2_backup_tokens']) if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) db.prepare(`DELETE FROM ${table} WHERE lichess_id=?`).run(user);
+      for (const table of ['chedex_v2_cloud_backups', 'chedex_v2_backup_tokens', 'chedex_v2_launcher_tokens', 'chedex_v2_launcher_access']) if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) db.prepare(`DELETE FROM ${table} WHERE lichess_id=?`).run(user);
       db.prepare('DELETE FROM chedex_v2_limits WHERE key GLOB ?').run(`workspace:${user}:*`);
       if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chedex_v2_team'").get()) db.prepare("UPDATE chedex_v2_team SET role='disabled',revision=revision+1 WHERE lichess_id=?").run(user);
       db.prepare('DELETE FROM chedex_v2_users WHERE lichess_id=?').run(user);

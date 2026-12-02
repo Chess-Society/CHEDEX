@@ -53,7 +53,7 @@ Verificar identidad, autorización, obligaciones de conservación y posibles ref
 npm run data:maintain -- delete-user --database data/chedex-v2.db --user alice --confirm alice --backup backups/antes-supresion-alice.db
 ```
 
-En una transacción elimina el perfil de esa cuenta, sus sesiones, proyectos, reseñas asociadas, copias en la nube, códigos de copia y contadores por usuario. Los códigos del launcher no se borran aquí (siguen la retirada de acceso al launcher). No altera tablas antiguas, otras cuentas ni textos libres de proyectos ajenos. Revisar esas otras ubicaciones cuando la solicitud lo requiera.
+En una transacción elimina el perfil de esa cuenta, sus sesiones, proyectos, reseñas asociadas, copias en la nube, códigos de copia, acceso y códigos del launcher y contadores por usuario. No altera tablas antiguas, otras cuentas ni textos libres de proyectos ajenos. Revisar esas otras ubicaciones cuando la solicitud lo requiera.
 
 Esto es una eliminación lógica en SQLite. No garantiza borrado forense de páginas, WAL o copias previas. La copia obligatoria contiene datos anteriores a la supresión: definir su acceso restringido, caducidad y el tratamiento de las supresiones si se restaura. No conservarla indefinidamente por comodidad.
 

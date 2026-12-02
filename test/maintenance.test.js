@@ -41,6 +41,8 @@ test('AUD-07: exportación privada, copia restaurable y supresión transaccional
     db.prepare('INSERT INTO chedex_v2_slots (id,starts,ends) VALUES (?,1000,2000)').run(owner);
     db.prepare("INSERT INTO chedex_v2_appointments (id,slot_id,project_id,owner_id,email,status,created_at) VALUES (?,?,?,?,?,'booked',1)").run(owner,owner,owner,owner,`${owner}@example.com`);
     db.prepare('INSERT INTO chedex_v2_backup_tokens VALUES (?,?,?,1)').run(`BACKUP_TOKEN_${owner}`, owner, owner);
+    db.prepare('INSERT INTO chedex_v2_launcher_tokens VALUES (?,?,1)').run(`LAUNCHER_TOKEN_${owner}`, owner);
+    db.prepare("INSERT INTO chedex_v2_launcher_access (lichess_id,username,added_at,added_by) VALUES (?,?,1,'andresli')").run(owner, owner);
     for (const slot of [0, 1]) db.prepare("INSERT INTO chedex_v2_cloud_backups VALUES (?,?,?,123,'pc','1.0.0',?)").run(owner, slot, `ENVELOPE_${owner}`, 1000 + slot);
   }
   db.prepare("INSERT INTO chedex_v2_team (lichess_id,role,revision) VALUES ('alice','editor',1)").run();
@@ -57,7 +59,7 @@ test('AUD-07: exportación privada, copia restaurable y supresión transaccional
   await maintainData({ database, action: 'delete-user', user: 'alice', confirm: 'alice', backup });
   const remaining = new DatabaseSync(database, { readOnly: true });
   try {
-    for (const table of ['users', 'sessions', 'projects', 'reviews', 'limits', 'appointments', 'backup_tokens']) assert.equal(remaining.prepare(`SELECT COUNT(*) AS n FROM chedex_v2_${table}`).get().n, 1);
+    for (const table of ['users', 'sessions', 'projects', 'reviews', 'limits', 'appointments', 'backup_tokens', 'launcher_tokens', 'launcher_access']) assert.equal(remaining.prepare(`SELECT COUNT(*) AS n FROM chedex_v2_${table}`).get().n, 1);
     assert.deepEqual(remaining.prepare('SELECT DISTINCT lichess_id FROM chedex_v2_cloud_backups').all().map(row => row.lichess_id), ['bob']);
     assert.equal(remaining.prepare('SELECT value FROM previous_app').get().value, 'KEEP');
     assert.equal(remaining.prepare("SELECT role FROM chedex_v2_team WHERE lichess_id='alice'").get().role, 'disabled');
