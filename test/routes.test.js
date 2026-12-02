@@ -182,7 +182,8 @@ test('Tempo tiene página propia, enlace en la navegación y botón que abre la 
   assert.equal((await worker.fetch(new Request('https://chedex.app/tempo.html'), {})).status, 404);
   const html = readFileSync(new URL('../public/tempo.html', import.meta.url), 'utf8');
   assert.match(html, /Lee la <span class="tempo-accent">posición<\/span>\./);
-  assert.match(html, /href="\/tempo\/app\/">Jugar en Tempo/);
+  assert.doesNotMatch(html, /href="\/tempo\/app\//); // la web de la app está cerrada: solo «Próximamente»
+  assert.match(html, /Próximamente en<\/small><strong>Android/);
   assert.match(html, /href="\/tempo" aria-current="page">Tempo<\/a>/);
   assert.match(html, /juego de entrenamiento/);
   assert.doesNotMatch(html, /\sstyle=|<script>/);
