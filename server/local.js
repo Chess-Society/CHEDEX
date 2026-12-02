@@ -11,6 +11,7 @@ import { pwaAssets, pwaHeaders } from './pwa-assets.js';
 
 const assets = new Map([
   ['/pulse.css', ['pulse.css', 'text/css; charset=utf-8']],
+  ['/tempo.css', ['tempo.css', 'text/css; charset=utf-8']],
   ['/launcher.css', ['launcher.css', 'text/css; charset=utf-8']],
   ['/launcher.js', ['launcher.js', 'text/javascript; charset=utf-8']],
   ['/launcher-ui.js', ['launcher-ui.js', 'text/javascript; charset=utf-8']],

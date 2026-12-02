@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="description" content="Chedex Tempo: una posición congelada justo antes del momento decisivo. Di quién está mejor y comprueba qué pasó. Juego de entrenamiento de ajedrez.">
+  <meta property="og:site_name" content="Chedex">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Chedex Tempo · Lee la posición">
+  <meta property="og:description" content="Una posición congelada justo antes del momento decisivo. Di quién está mejor y comprueba qué pasó.">
+  <meta property="og:url" content="https://chedex.app/tempo">
+  <title>Chedex | Tempo</title>
+  <link rel="canonical" href="https://chedex.app/tempo">
+  <link rel="icon" href="/chedex-icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/chess-scene.css">
+  <link rel="stylesheet" href="/tempo.css">
+  <link rel="stylesheet" href="/legal.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/app-icon-192.png">
+  <link rel="stylesheet" href="/pwa.css">
+  <script src="/app.js" type="module"></script>
+  <script src="/cookie-ui.js" type="module"></script>
+  <script src="/pwa.js" type="module"></script>
+</head>
+<body>
+<a href="/tempo" class="skip" data-project-skip>Saltar al contenido</a>
+<header class="site-header"><div class="container header-inner"><a class="logo" href="/" aria-label="Chedex, inicio"><span class="logo-badge" aria-hidden="true"><span class="brand-mark"></span></span><span class="wordmark">che<span class="wordmark-accent">dex</span></span></a><nav id="main-nav" aria-label="Navegación principal"><a href="/servicios">Servicios</a><a href="/proyectos">Proyectos</a><a href="/pulse" class="nav-pulse">Pulse <span>Beta</span></a><a href="/launcher">Launcher</a><a href="/tempo" aria-current="page">Tempo</a><a href="/equipo">Nosotros</a><a href="/cuenta" class="nav-account">Mi espacio <span aria-hidden="true"><svg class="ui-icon ui-icon--external" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a></nav><a class="header-contact" href="/cuenta?solicitud=1">Cuéntanos tu idea <span aria-hidden="true"><svg class="ui-icon ui-icon--external" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a><button class="menu-button" aria-label="Abrir menú" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button></div></header>
+<main id="contenido" tabindex="-1" class="tempo-page">
+  <section class="tempo-hero" aria-labelledby="tempo-title">
+    <div class="container tempo-hero-inner">
+      <div class="tempo-copy">
+        <p class="eyebrow"><span></span> CHEDEX TEMPO</p>
+        <h1 id="tempo-title">Lee la posición.</h1>
+        <p class="tempo-lead">Una posición congelada justo antes del momento decisivo. Di quién está mejor y comprueba qué pasó.</p>
+        <!-- TEMPO_APP_URL: marcador (https://tempo.chedex.invalid) hasta decidir el dominio de la app. Sustituir aquí cuando exista. -->
+        <a class="button" href="https://tempo.chedex.invalid" target="_blank" rel="noopener">Jugar en Tempo <span aria-hidden="true"><svg class="ui-icon ui-icon--external" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a>
+        <p class="tempo-hint">Se abre en una nueva pestaña. Entras con tu cuenta de Lichess.</p>
+        <div class="tempo-stores" aria-label="Apps móviles">
+          <span class="tempo-store" aria-disabled="true"><small>Próximamente en</small><strong>Android</strong></span>
+          <span class="tempo-store" aria-disabled="true"><small>Próximamente en</small><strong>iOS</strong></span>
+        </div>
+      </div>
+      <div class="tempo-phone" aria-label="Vista previa de Tempo en un móvil">
+        <div class="tempo-phone-screen">
+          <div class="tempo-phone-bar"><span>Ronda 1 / 5</span><strong>10 s</strong></div>
+          <div class="chess-scene"></div>
+          <p class="tempo-phone-question">¿Quién está mejor?</p>
+          <div class="tempo-phone-answers" aria-hidden="true"><span>Blancas</span><span>Igualado</span><span>Negras</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside class="container tempo-notice" aria-label="Aviso"><p><strong>Es un juego de entrenamiento.</strong> Las posiciones salen de partidas reales de la base abierta de Lichess y la valoración es la del motor. No sustituye una clase ni el análisis de un profesor.</p></aside>
+</main>
+<footer><div class="container"><div class="footer-main"><a class="logo" href="/" aria-label="Chedex, inicio"><span class="logo-badge" aria-hidden="true"><span class="brand-mark"></span></span><span class="wordmark">che<span class="wordmark-accent">dex</span></span></a><p>Contactos, difusión y colaboración<br>para crecer en el ajedrez.</p><span class="powered">Impulsado por <strong>TopChess</strong></span></div><div class="footer-bottom"><span>© 2026 Chedex</span><a href="/opiniones">Opiniones</a><a href="/cuenta">Mi espacio</a><a href="/admin">Administración</a><a href="/">Volver arriba <svg class="ui-icon ui-icon--up" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></div></div><div class="container legal-footer"><div><p class="eyebrow">Legal</p><p class="legal-footer-note">Las cosas claras, también aquí.</p></div><nav class="legal-links" aria-label="Información legal"><a href="/aviso-legal">Aviso legal</a><a href="/privacidad">Política de privacidad</a><a href="/cookies">Política de cookies</a><a href="/terminos">Términos de uso</a><button data-cookie-settings>Configurar cookies</button></nav></div></footer>
+</body>
+</html>

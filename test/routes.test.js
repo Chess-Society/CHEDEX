@@ -171,3 +171,24 @@ test('Launcher tiene página propia sin indexar, enlace en la navegación y asse
     assert.equal((await worker.fetch(new Request(`https://chedex.app${path}`), { ASSETS: { fetch: () => new Response('asset') } })).status, 200, path);
   }
 });
+
+test('Tempo tiene página propia, enlace en la navegación y botón que abre la app en pestaña nueva', async () => {
+  const response = await worker.fetch(new Request('https://chedex.app/tempo'), { ASSETS: { fetch: request => {
+    assert.equal(new URL(request.url).pathname, '/tempo.html');
+    return new Response('Tempo');
+  } } });
+  assert.equal(response.status, 200);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/tempo/'), {})).headers.get('location'), 'https://chedex.app/tempo');
+  assert.equal((await worker.fetch(new Request('https://chedex.app/tempo.html'), {})).status, 404);
+  const html = readFileSync(new URL('../public/tempo.html', import.meta.url), 'utf8');
+  assert.match(html, /Lee la posición\./);
+  assert.match(html, /TEMPO_APP_URL/);
+  assert.match(html, /href="https:\/\/tempo\.chedex\.invalid" target="_blank" rel="noopener">Jugar en Tempo/);
+  assert.match(html, /href="\/tempo" aria-current="page">Tempo<\/a>/);
+  assert.match(html, /juego de entrenamiento/);
+  assert.doesNotMatch(html, /\sstyle=|<script>/);
+  for (const file of ['index.html', 'services.html', 'projects.html', 'pulse.html', 'launcher.html', 'account.html', 'reviews.html', 'legal-notice.html', 'privacy.html', 'cookies.html', 'terms.html']) {
+    assert.match(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'), /Launcher<\/a><a href="\/tempo">Tempo<\/a>/, file);
+  }
+  assert.equal((await worker.fetch(new Request('https://chedex.app/tempo.css'), { ASSETS: { fetch: () => new Response('css') } })).status, 200);
+});

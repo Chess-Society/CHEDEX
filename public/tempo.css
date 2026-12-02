@@ -1,0 +1,33 @@
+.tempo-page { padding-bottom:80px; }
+.tempo-hero { min-height:calc(100svh - 90px); display:flex; align-items:center; background:radial-gradient(ellipse at 72% 45%,#ffd34d14,transparent 60%),var(--background); border-bottom:1px solid var(--line); }
+.tempo-hero-inner { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:60px; padding-top:56px; padding-bottom:64px; }
+.tempo-copy .eyebrow { display:flex; align-items:center; gap:10px; }
+.tempo-copy .eyebrow>span { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+.tempo-copy h1 { font-size:clamp(48px,7.4vw,104px); line-height:1; letter-spacing:-.045em; margin:26px 0 24px; }
+.tempo-lead { color:#dedfdc; font-size:clamp(18px,1.7vw,22px); line-height:1.55; max-width:520px; margin:0 0 34px; }
+.tempo-hint { color:var(--muted); font-size:12px; margin:22px 0 0; }
+.tempo-stores { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+.tempo-store { display:flex; flex-direction:column; min-width:150px; border:1px solid var(--line); border-radius:12px; padding:10px 16px; background:var(--surface); opacity:.55; cursor:not-allowed; }
+.tempo-store small { color:var(--subtle); font-size:10px; letter-spacing:.4px; }
+.tempo-store strong { font-size:16px; font-weight:650; }
+.tempo-phone { justify-self:center; width:min(100%,330px); aspect-ratio:9/18.5; border:1px solid #4b505a; border-radius:46px; padding:12px; background:linear-gradient(150deg,#2a2d34,#111317); box-shadow:0 10px 0 #060709,0 30px 60px #0008; }
+.tempo-phone-screen { position:relative; display:flex; flex-direction:column; height:100%; border-radius:35px; background:#0e1013; overflow:hidden; padding:26px 16px 22px; }
+.tempo-phone-bar { display:flex; justify-content:space-between; color:var(--muted); font:11px ui-monospace,monospace; letter-spacing:1px; text-transform:uppercase; }
+.tempo-phone-bar strong { color:var(--accent); font-weight:600; }
+.tempo-phone .chess-scene { position:relative; top:auto; right:auto; width:100%; height:auto; flex:1; margin:0; }
+.tempo-phone .chess-stage { inset:0; }
+.tempo-phone .chess-orbit { width:78%; left:11%; top:16%; }
+.tempo-phone .chess-billboard { width:30px; height:36px; }
+.tempo-phone .chess-motion-toggle { right:0; bottom:0; font-size:8px; padding:6px 8px; }
+.tempo-phone-question { text-align:center; font-size:17px; font-weight:650; margin:14px 0 12px; }
+.tempo-phone-answers { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.tempo-phone-answers span { text-align:center; border:1px solid var(--line); border-radius:10px; padding:10px 0; font-size:11px; font-weight:600; background:var(--surface-raised); }
+.tempo-phone-answers span:nth-child(2) { border-color:#ffd34d88; color:var(--accent); }
+.tempo-notice { margin-top:40px; }
+.tempo-notice p { max-width:760px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:12px; background:var(--surface); padding:18px 22px; color:var(--muted); font-size:13px; line-height:1.8; margin:0; }
+.tempo-notice strong { color:var(--ink); font-weight:600; }
+@media(max-width:900px) {
+  .tempo-hero { min-height:0; }
+  .tempo-hero-inner { grid-template-columns:1fr; gap:48px; padding-top:40px; }
+  .tempo-phone { width:min(100%,300px); }
+}
