@@ -45,7 +45,10 @@ export async function maintainData({ database, action, user, output, confirm, ba
       const reviews = db.prepare('SELECT project_id AS projectId,rating,text,status,created_at AS createdAt FROM chedex_v2_reviews WHERE owner_id=? ORDER BY id').all(user);
       const hasAppointments = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chedex_v2_appointments'").get();
       const appointments = hasAppointments ? db.prepare('SELECT a.id,a.project_id AS projectId,a.email,a.meeting_url AS meetingUrl,a.status,a.created_at AS createdAt,s.starts,s.ends FROM chedex_v2_appointments a JOIN chedex_v2_slots s ON s.id=a.slot_id WHERE a.owner_id=? ORDER BY a.created_at').all(user) : [];
-      const payload = { exportedAt: new Date().toISOString(), account: { ...account, profile: JSON.parse(account.profile) }, projects, appointments, reviews };
+      // Cloud backups: metadata only; the envelope is encrypted on the device and Chedex cannot read it.
+      const hasBackups = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chedex_v2_cloud_backups'").get();
+      const cloudBackups = hasBackups ? db.prepare('SELECT slot,created_at AS createdAt,size,device,app FROM chedex_v2_cloud_backups WHERE lichess_id=? ORDER BY slot').all(user) : [];
+      const payload = { exportedAt: new Date().toISOString(), account: { ...account, profile: JSON.parse(account.profile) }, projects, appointments, reviews, cloudBackups };
       db.exec('COMMIT');
       writeFileSync(resolve(output), JSON.stringify(payload, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
       return;
@@ -60,6 +63,7 @@ export async function maintainData({ database, action, user, output, confirm, ba
       db.prepare('DELETE FROM chedex_v2_reviews WHERE owner_id=? OR project_id IN (SELECT id FROM chedex_v2_projects WHERE owner_id=?)').run(user, user);
       db.prepare('DELETE FROM chedex_v2_projects WHERE owner_id=?').run(user);
       db.prepare('DELETE FROM chedex_v2_sessions WHERE lichess_id=?').run(user);
+      for (const table of ['chedex_v2_cloud_backups', 'chedex_v2_backup_tokens']) if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table)) db.prepare(`DELETE FROM ${table} WHERE lichess_id=?`).run(user);
       db.prepare('DELETE FROM chedex_v2_limits WHERE key GLOB ?').run(`workspace:${user}:*`);
       if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='chedex_v2_team'").get()) db.prepare("UPDATE chedex_v2_team SET role='disabled',revision=revision+1 WHERE lichess_id=?").run(user);
       db.prepare('DELETE FROM chedex_v2_users WHERE lichess_id=?').run(user);

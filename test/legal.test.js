@@ -39,3 +39,11 @@ test('fonts are self-hosted and their assets and licence are reachable without w
   const account=await worker.fetch(new Request('https://chedex.app/cuenta'),{ASSETS:{fetch:()=>new Response('Private')}});
   assert.ok(account.headers.get('content-security-policy').includes("font-src 'self'"));assert.ok(!account.headers.get('content-security-policy').includes('google'));
 });
+test('las políticas de la web y de la app explican la copia cifrada en la nube con revisión nueva',()=>{
+  for(const file of ['privacy.html','privacy-app.html']){
+    const html=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
+    assert.ok(html.includes('<time datetime="2026-12-02">'),file);
+    for(const text of ['copia cifrada en tu dispositivo','ID de Lichess','no puede leer','copia actual y la anterior','12 meses sin actividad','«Borrar copia de la nube»','sin la contraseña de copia no hay forma de recuperarla'])assert.ok(html.includes(text),file+': '+text);
+  }
+  assert.doesNotMatch(readFileSync(new URL('../public/privacy-app.html',import.meta.url),'utf8'),/sin cuenta ni servidor de Chedex|no envía tus datos a un servidor de Chedex|Como Chedex no almacena estos datos/);
+});

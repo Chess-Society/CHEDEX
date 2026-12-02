@@ -43,7 +43,7 @@ Para restaurar un servicio real, detenerlo antes, conservar por separado la base
 npm run data:maintain -- export-user --database data/chedex-v2.db --user alice --output backups/alice-export.json
 ```
 
-`alice` es un ejemplo: sustituir por el ID verificado. Se incluyen perfil, proyectos compartidos y reseñas de esa cuenta; se excluyen tokens de sesión y notas internas. Revisar el resultado y otros canales, como correo, antes de entregarlo por un medio adecuado. La herramienta no decide por sí misma el alcance jurídico de un derecho de acceso ni envía el archivo.
+`alice` es un ejemplo: sustituir por el ID verificado. Se incluyen perfil, proyectos compartidos, reseñas y los metadatos de la copia en la nube (fecha, tamaño, dispositivo y versión) de esa cuenta; se excluyen tokens de sesión, códigos de copia, notas internas y el sobre cifrado de la copia. Revisar el resultado y otros canales, como correo, antes de entregarlo por un medio adecuado. La herramienta no decide por sí misma el alcance jurídico de un derecho de acceso ni envía el archivo.
 
 ## Solicitudes de supresión
 
@@ -53,7 +53,7 @@ Verificar identidad, autorización, obligaciones de conservación y posibles ref
 npm run data:maintain -- delete-user --database data/chedex-v2.db --user alice --confirm alice --backup backups/antes-supresion-alice.db
 ```
 
-En una transacción elimina el perfil de esa cuenta, sus sesiones, proyectos, reseñas asociadas y contadores por usuario. No altera tablas antiguas, otras cuentas ni textos libres de proyectos ajenos. Revisar esas otras ubicaciones cuando la solicitud lo requiera.
+En una transacción elimina el perfil de esa cuenta, sus sesiones, proyectos, reseñas asociadas, copias en la nube, códigos de copia y contadores por usuario. Los códigos del launcher no se borran aquí (siguen la retirada de acceso al launcher). No altera tablas antiguas, otras cuentas ni textos libres de proyectos ajenos. Revisar esas otras ubicaciones cuando la solicitud lo requiera.
 
 Esto es una eliminación lógica en SQLite. No garantiza borrado forense de páginas, WAL o copias previas. La copia obligatoria contiene datos anteriores a la supresión: definir su acceso restringido, caducidad y el tratamiento de las supresiones si se restaura. No conservarla indefinidamente por comodidad.
 

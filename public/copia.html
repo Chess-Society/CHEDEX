@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Copia cifrada en la nube de Chedex: genera el código para que la app Chedex Profesores guarde y recupere tu copia.">
+  <title>Chedex | Copia en la nube</title>
+  <link rel="icon" href="/chedex-icon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pulse.css">
+  <link rel="stylesheet" href="/launcher.css">
+  <link rel="stylesheet" href="/legal.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/app-icon-192.png">
+  <link rel="stylesheet" href="/pwa.css">
+  <script src="/app.js" type="module"></script>
+  <script src="/cookie-ui.js" type="module"></script>
+  <script src="/pwa.js" type="module"></script>
+  <script src="/copia.js" type="module"></script>
+</head>
+<body>
+<a href="/copia" class="skip" data-project-skip>Saltar al contenido</a>
+<header class="site-header"><div class="container header-inner"><a class="logo" href="/" aria-label="Chedex, inicio"><span class="logo-badge" aria-hidden="true"><span class="brand-mark"></span></span><span class="wordmark">che<span class="wordmark-accent">dex</span></span></a><nav id="main-nav" aria-label="Navegación principal"><a href="/servicios">Servicios</a><a href="/proyectos">Proyectos</a><a href="/pulse" class="nav-pulse">Pulse <span>Beta</span></a><a href="/launcher">Launcher</a><a href="/tempo">Tempo</a><a href="/equipo">Nosotros</a><a href="/cuenta" class="nav-account">Mi espacio <span aria-hidden="true"><svg class="ui-icon ui-icon--external" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a></nav><a class="header-contact" href="/cuenta?solicitud=1">Cuéntanos tu idea <span aria-hidden="true"><svg class="ui-icon ui-icon--external" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a><button class="menu-button" aria-label="Abrir menú" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button></div></header>
+<main id="contenido" tabindex="-1" class="pulse-page launcher-page container">
+  <div class="pulse-breadcrumb"><a href="/">Chedex</a><span aria-hidden="true">/</span><span>Copia en la nube</span></div>
+  <section class="pulse-hero" aria-labelledby="copia-title">
+    <div class="pulse-intro">
+      <p class="pulse-kicker"><span class="eyebrow">COPIA EN LA NUBE</span><span class="pulse-beta">Cifrada</span></p>
+      <h1 id="copia-title">Tus datos,<br><span>en el PC y en el móvil.</span></h1>
+      <p class="pulse-lead">Pasa tu CRM, tus torneos y tu seguimiento entre el Launcher y la app Chedex Profesores sin llevar archivos a mano.</p>
+      <p class="pulse-description">La copia se cifra en tu dispositivo con una contraseña de copia que solo conoces tú. Chedex guarda la copia actual y la anterior, asociadas a tu cuenta de Lichess, pero no puede leerlas.</p>
+    </div>
+    <div class="pulse-preview" aria-labelledby="copia-preview-title">
+      <div class="pulse-preview-bar"><span id="copia-preview-title">CÓMO <strong>FUNCIONA</strong></span><span class="pulse-beta">Copia</span></div>
+      <ol class="pulse-lesson"><li><span aria-hidden="true">1</span><div><strong>Genera el código</strong><small>Entra con Lichess y pulsa «Generar código para la app».</small></div></li><li><span aria-hidden="true">2</span><div><strong>Pégalo en la app</strong><small>En Perfil, sección «Copia en la nube». El Launcher usa el código que ya tienes.</small></div></li><li><span aria-hidden="true">3</span><div><strong>Sube y descarga</strong><small>Elige una contraseña de copia de al menos 10 caracteres.</small></div></li></ol>
+    </div>
+  </section>
+  <section class="launcher-download-section" id="codigo" aria-labelledby="copia-code-title">
+    <div class="pulse-section-heading"><p class="eyebrow">Código</p><h2 id="copia-code-title">Vincula la app.</h2></div>
+    <div id="copia-access" class="launcher-access" aria-live="polite">
+      <p class="launcher-access-note">Comprobando…</p>
+    </div>
+    <aside class="pulse-beta-notice launcher-notice" aria-label="Aviso sobre la contraseña de copia"><span class="pulse-beta">Importante</span><p><strong>Si olvidas la contraseña de copia, no hay recuperación posible. Ni nosotros podremos ayudarte: es el precio de que no podamos ver nada.</strong></p></aside>
+    <p class="launcher-small">La copia se borra a los 12 meses sin actividad o cuando pulses «Borrar copia de la nube» en la app. Más información en la <a href="/privacidad-app">política de privacidad de la app</a>.</p>
+  </section>
+</main>
+<footer><div class="container"><div class="footer-main"><a class="logo" href="/" aria-label="Chedex, inicio"><span class="logo-badge" aria-hidden="true"><span class="brand-mark"></span></span><span class="wordmark">che<span class="wordmark-accent">dex</span></span></a><p>Contactos, difusión y colaboración<br>para crecer en el ajedrez.</p><span class="powered">Impulsado por <strong>TopChess</strong></span></div><div class="footer-bottom"><span>© 2026 Chedex</span><a href="/opiniones">Opiniones</a><a href="/cuenta">Mi espacio</a><a href="/admin">Administración</a><a href="/">Volver arriba <svg class="ui-icon ui-icon--up" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></div></div><div class="container legal-footer"><div><p class="eyebrow">Legal</p><p class="legal-footer-note">Las cosas claras, también aquí.</p></div><nav class="legal-links" aria-label="Información legal"><a href="/aviso-legal">Aviso legal</a><a href="/privacidad">Política de privacidad</a><a href="/cookies">Política de cookies</a><a href="/terminos">Términos de uso</a><button data-cookie-settings>Configurar cookies</button></nav></div></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launcherState, renderDownloads, renderLauncherUsers, formatAddedAt } from '../public/launcher-ui.js';
+import { launcherState, renderDownloads, renderLauncherUsers, formatAddedAt, renderBackupAccess } from '../public/launcher-ui.js';
 
 const downloads = [{ id: 'windows', label: 'Windows', file: 'Chedex-Launcher.exe', url: '/api/launcher/download/windows' }];
 
@@ -50,4 +50,16 @@ test('la lista de acceso del admin escapa los datos y tolera fechas inválidas',
   assert.match(renderLauncherUsers([{ id: 'p', username: 'P', role: 'profesor' }]), /<option value="profesor" selected>Profesor<\/option>/);
   assert.equal(formatAddedAt('nope'), '—');
   assert.notEqual(formatAddedAt(Date.UTC(2026, 10, 27)), '—');
+});
+
+test('la página de copia pide entrar con Lichess y, con sesión, ofrece el código para la app', () => {
+  assert.match(renderBackupAccess(null), /Comprobando/);
+  const out = renderBackupAccess({ signedIn: false });
+  assert.match(out, /href="\/auth\/lichess\?next=copia">Entrar con Lichess</);
+  assert.doesNotMatch(out, /data-backup-token/);
+  const open = renderBackupAccess({ signedIn: true, username: '<b>ana</b>' });
+  assert.match(open, /&lt;b&gt;ana&lt;\/b&gt;/);
+  assert.match(open, /<button type="button" class="button secondary" data-backup-token>Generar código para la app<\/button>/);
+  assert.match(open, /data-backup-copy>Copiar</);
+  assert.match(open, /data-backup-token-box hidden/);
 });

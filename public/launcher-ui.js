@@ -35,6 +35,13 @@ export function renderDownloads(data) {
   return `${notes[state]}${locked()}`;
 }
 
+// Página /copia: el código para la app solo se pide con sesión de Lichess.
+export function renderBackupAccess(data) {
+  if (!data) return '<p class="launcher-access-note">Comprobando…</p>';
+  if (!data.signedIn) return '<p class="launcher-access-note"><strong>Entra con tu cuenta de Lichess</strong> para generar el código de copia.</p><a class="button" href="/auth/lichess?next=copia">Entrar con Lichess</a>';
+  return `<p class="launcher-access-note is-open">Sesión iniciada${data.username ? ` · ${escapeHtml(data.username)}` : ''}</p><div class="launcher-link-app"><h3>Código para la app</h3><p>Pégalo en Perfil › Copia en la nube de la app Chedex Profesores. Sirve para subir, descargar y borrar tu copia; no permite leerla.</p><button type="button" class="button secondary" data-backup-token>Generar código para la app</button><div class="launcher-token" data-backup-token-box hidden><label>Tu código<input type="text" readonly data-backup-token-value></label><button type="button" class="button secondary" data-backup-copy>Copiar</button></div><p class="launcher-small">Se muestra una sola vez; si lo pierdes, genera otro. Guárdalo como una contraseña: quien lo tenga puede sustituir o borrar tu copia.</p><p class="launcher-small" role="status" aria-live="polite" data-backup-token-status></p></div>`;
+}
+
 export function formatAddedAt(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });

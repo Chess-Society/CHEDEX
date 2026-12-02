@@ -172,6 +172,22 @@ test('Launcher tiene página propia sin indexar, enlace en la navegación y asse
   }
 });
 
+test('/copia tiene página propia sin indexar, con el aviso literal y sus assets', async () => {
+  const response = await worker.fetch(new Request('https://chedex.app/copia'), { ASSETS: { fetch: request => {
+    assert.equal(new URL(request.url).pathname, '/copia.html');
+    return new Response('Copia');
+  } } });
+  assert.equal(response.status, 200);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/copia/'), {})).headers.get('location'), 'https://chedex.app/copia');
+  assert.equal((await worker.fetch(new Request('https://chedex.app/copia.html'), {})).status, 404);
+  const html = readFileSync(new URL('../public/copia.html', import.meta.url), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.ok(html.includes('Si olvidas la contraseña de copia, no hay recuperación posible. Ni nosotros podremos ayudarte: es el precio de que no podamos ver nada.'));
+  assert.match(html, /<script src="\/copia\.js" type="module"><\/script>/);
+  assert.doesNotMatch(html, /\sstyle=|<script>/);
+  assert.equal((await worker.fetch(new Request('https://chedex.app/copia.js'), { ASSETS: { fetch: () => new Response('asset') } })).status, 200);
+});
+
 test('Tempo tiene página propia, enlace en la navegación y botón que abre la app en pestaña nueva', async () => {
   const response = await worker.fetch(new Request('https://chedex.app/tempo'), { ASSETS: { fetch: request => {
     assert.equal(new URL(request.url).pathname, '/tempo.html');

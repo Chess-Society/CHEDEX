@@ -11,6 +11,7 @@ export const documentRoutes = Object.freeze({
   '/proyectos': 'projects.html',
   '/pulse': 'pulse.html',
   '/launcher': 'launcher.html',
+  '/copia': 'copia.html',
   '/tempo': 'tempo.html',
   '/opiniones': 'reviews.html',
   '/aviso-legal': 'legal-notice.html',

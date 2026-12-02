@@ -29,8 +29,8 @@ function fixture(t, account = { id: 'andresli', username: 'AndresLi' }) {
     },
   });
   const call = (path, options = {}) => api(new Request(`${ORIGIN}${path}`, options));
-  async function begin() {
-    const response = await call('/auth/lichess');
+  async function begin(path = '/auth/lichess') {
+    const response = await call(path);
     assert.equal(response.status, 303);
     const url = new URL(response.headers.get('location'));
     assert.equal(url.origin, 'https://lichess.org');
@@ -75,6 +75,16 @@ test('a username cannot impersonate the authorised Lichess identity', async t =>
   assert.equal(result.response.headers.get('location'), '/admin');
   assert.equal(result.sessionCookie, undefined);
   assert.equal((await db('SELECT * FROM chedex_v2_sessions')).length, 0);
+});
+
+test('el acceso desde /copia vuelve a /copia, también si falla', async t => {
+  const { call, begin } = fixture(t);
+  for (const ok of [true, false]) {
+    const { state, response } = await begin('/auth/lichess?next=copia');
+    const cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    const back = await call(`/auth/callback?state=${state}&code=${ok ? 'synthetic_code' : ''}`, { headers: { cookie } });
+    assert.equal(back.headers.get('location'), '/copia');
+  }
 });
 
 test('OAuth state must match the browser and cannot be reused', async t => {

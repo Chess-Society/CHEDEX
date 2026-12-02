@@ -40,6 +40,8 @@ test('AUD-07: exportación privada, copia restaurable y supresión transaccional
     db.prepare('INSERT INTO chedex_v2_reviews VALUES (?,?,?,5,?,?,1)').run(owner, owner, owner, 'Review', 'approved');
     db.prepare('INSERT INTO chedex_v2_slots (id,starts,ends) VALUES (?,1000,2000)').run(owner);
     db.prepare("INSERT INTO chedex_v2_appointments (id,slot_id,project_id,owner_id,email,status,created_at) VALUES (?,?,?,?,?,'booked',1)").run(owner,owner,owner,owner,`${owner}@example.com`);
+    db.prepare('INSERT INTO chedex_v2_backup_tokens VALUES (?,?,?,1)').run(`BACKUP_TOKEN_${owner}`, owner, owner);
+    for (const slot of [0, 1]) db.prepare("INSERT INTO chedex_v2_cloud_backups VALUES (?,?,?,123,'pc','1.0.0',?)").run(owner, slot, `ENVELOPE_${owner}`, 1000 + slot);
   }
   db.prepare("INSERT INTO chedex_v2_team (lichess_id,role,revision) VALUES ('alice','editor',1)").run();
   db.close();
@@ -48,12 +50,15 @@ test('AUD-07: exportación privada, copia restaurable y supresión transaccional
   assert.match(exported, /SHARED_MESSAGE/);
   assert.match(exported, /alice@example.com/);
   assert.doesNotMatch(exported, /PRIVATE_NOTE|TOKEN_|bob/);
+  assert.doesNotMatch(exported, /ENVELOPE_/);
+  assert.deepEqual(JSON.parse(exported).cloudBackups, [{ slot: 0, createdAt: 1000, size: 123, device: 'pc', app: '1.0.0' }, { slot: 1, createdAt: 1001, size: 123, device: 'pc', app: '1.0.0' }]);
   await assert.rejects(maintainData({ database, action: 'export-user', user: 'alice', output }));
   await assert.rejects(maintainData({ database, action: 'delete-user', user: 'alice', confirm: 'bob', backup }));
   await maintainData({ database, action: 'delete-user', user: 'alice', confirm: 'alice', backup });
   const remaining = new DatabaseSync(database, { readOnly: true });
   try {
-    for (const table of ['users', 'sessions', 'projects', 'reviews', 'limits', 'appointments']) assert.equal(remaining.prepare(`SELECT COUNT(*) AS n FROM chedex_v2_${table}`).get().n, 1);
+    for (const table of ['users', 'sessions', 'projects', 'reviews', 'limits', 'appointments', 'backup_tokens']) assert.equal(remaining.prepare(`SELECT COUNT(*) AS n FROM chedex_v2_${table}`).get().n, 1);
+    assert.deepEqual(remaining.prepare('SELECT DISTINCT lichess_id FROM chedex_v2_cloud_backups').all().map(row => row.lichess_id), ['bob']);
     assert.equal(remaining.prepare('SELECT value FROM previous_app').get().value, 'KEEP');
     assert.equal(remaining.prepare("SELECT role FROM chedex_v2_team WHERE lichess_id='alice'").get().role, 'disabled');
   } finally { remaining.close(); }
